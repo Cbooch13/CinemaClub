@@ -4,9 +4,12 @@
   --font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 
-    --animate-typewriter: left-to-right 5s;
-    @keyframes left-to-right {
+    --animate-fade-in: fade-in 10s;
+    @keyframes fade-in {
       0% {
+        opacity: 0;
+      }
+      10% {
         opacity: 0;
       }
       100% {

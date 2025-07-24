@@ -12,13 +12,13 @@ export function Toolbar() {
                 />
             </Link>
             <span className="w-full" />
-            <Link to="/" className="hover:text-red-400 text-lg p-4">
+            <Link to="/" className="hover:text-red-400 text-lg m-4">
             Home
             </Link>
-            <Link to="/ratings" className="hover:text-red-400 text-lg p-4">
+            <Link to="/ratings" className="hover:text-red-400 text-lg m-4">
             Ratings
             </Link>
-            <Link to="/spinner" className="hover:text-red-400 text-lg p-4">
+            <Link to="/spinner" className="hover:text-red-400 text-lg m-4">
             Spinner
             </Link>
 
