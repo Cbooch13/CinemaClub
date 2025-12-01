@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, type RefObject } from "react"; 
+import React, { useState, useRef, useEffect, type RefObject, use } from "react"; 
 import { PlayIcon } from "@heroicons/react/16/solid";
 
 export function Banner() {
@@ -6,27 +6,56 @@ export function Banner() {
     const trailerRef = useRef<HTMLVideoElement>(null);
     const [playingTrailer, setPlayingTrailer] = useState(false);
 
+    function handleCloseTrailer() {
+        console.log("Closing trailer");
+        setPlayingTrailer(false);
+    }
+
     //TODO: Implement watch trailer later
     function handleClick() {
-        // if (playingTrailer) {
-        //     return;
-        // }
+        console.log("Trailer button clicked");
+        console.log("Playing trailer:", playingTrailer);
+        if (playingTrailer) {
+            return;
+        }
+
+        setPlayingTrailer(true);  
+
         // const vid = trailerRef.current!;
         // if (!vid) {
+        //     console.error("Trailer video element not found");
         //     return;
         // }
 
-        // setPlayingTrailer(true);  
+        
         // if (vid.requestFullscreen) {
-        //     await vid.requestFullscreen();
+        //     vid.requestFullscreen();
         // }
 
-        // vid.autoplay = true;
+        // // vid.autoplay = true;
         // vid.controls = true;
         // vid.muted = false;
-        // await vid.play();
+        // vid.play();
+
 
     }
+    useEffect(() => {
+        if (playingTrailer && trailerRef.current) {
+            const vid = trailerRef.current;
+            vid.controls = true;
+            vid.muted = false;
+            vid.play();
+            vid.onfullscreenchange = () => {
+                if (!document.fullscreenElement) {
+                    handleCloseTrailer();
+                }
+            };
+            // Optional: request fullscreen
+            if (vid.requestFullscreen) {
+                vid.requestFullscreen();
+            }
+        }
+    }, [playingTrailer]);
 
     return (
         <div className="relative w-full flex flex-col items-center text-center">
