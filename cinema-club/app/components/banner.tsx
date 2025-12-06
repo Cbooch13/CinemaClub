@@ -14,30 +14,10 @@ export function Banner() {
     //TODO: Implement watch trailer later
     function handleClick() {
         console.log("Trailer button clicked");
-        console.log("Playing trailer:", playingTrailer);
         if (playingTrailer) {
             return;
         }
-
         setPlayingTrailer(true);  
-
-        // const vid = trailerRef.current!;
-        // if (!vid) {
-        //     console.error("Trailer video element not found");
-        //     return;
-        // }
-
-        
-        // if (vid.requestFullscreen) {
-        //     vid.requestFullscreen();
-        // }
-
-        // // vid.autoplay = true;
-        // vid.controls = true;
-        // vid.muted = false;
-        // vid.play();
-
-
     }
     useEffect(() => {
         if (playingTrailer && trailerRef.current) {
