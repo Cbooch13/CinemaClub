@@ -9,7 +9,7 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-export default function Ratings() {
+export default function RatingsRoute() {
   return (
   <>
   <Toolbar />

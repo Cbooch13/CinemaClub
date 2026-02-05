@@ -38,7 +38,7 @@ export function Banner() {
     }, [playingTrailer]);
 
     return (
-        <div className="relative w-full flex flex-col items-center text-center">
+        <div className="relative -mt-20  w-full flex flex-col items-center text-center">
             <Video videoRef={videoRef} />
             <h1 className="absolute inset-0 pt-[15%] animate-fade-in text-9xl">Absolute Cinema.</h1>
             <button
