@@ -1,6 +1,6 @@
 import type { Route } from "./+types/home";
-import { Welcome } from "../welcome/welcome";
 import { Toolbar } from "~/components/toolbar";
+import { RatingsPage } from "~/components/pages/ratings-page";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -10,11 +10,5 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export default function RatingsRoute() {
-  return (
-  <>
-  <Toolbar />
-  <div className="h-20" />
-    <Welcome />
-  </>
-  );
+  return <RatingsPage />;
 }
