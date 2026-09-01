@@ -3,7 +3,8 @@
 // import { useActionState } from 'react';
 // import { signUpWithEmail } from './actions';
 
-// export default function SignUpForm() {
+export default function SignUpForm() {
+    return <></> // Comment out until sign-ups are re-enabled
 //   const [state, formAction, isPending] = useActionState(signUpWithEmail, null);
 
 //   return (
@@ -45,4 +46,4 @@
 //       </button>
 //     </form>
 //   );
-// }
+};
