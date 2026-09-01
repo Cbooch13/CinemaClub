@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<![CDATA[<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"/>
+<style>
+  html,body{margin:0;padding:0;background:#171516;}
+  *{box-sizing:border-box;}
+  a{color:#f87171;text-decoration:none;}
+  a:hover{color:#fca5a5;}
+  ::selection{background:#f87171;color:#171516;}
+  @keyframes cc-pulse{0%,100%{opacity:.35}50%{opacity:1}}
+</style>
+</helmet>
+
+<div style="min-height:100vh;background:#1e1c1d;color:#f2eeec;font-family:Montserrat,sans-serif;-webkit-font-smoothing:antialiased">
+
+  <div style="position:sticky;top:0;z-index:20;background:rgba(23,21,22,.92);backdrop-filter:blur(10px);border-bottom:1px solid #322e2f">
+    <div style="max-width:1180px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:28px;flex-wrap:wrap">
+      <div style="display:flex;align-items:baseline;gap:10px;margin-right:auto">
+        <div style="width:9px;height:9px;border-radius:50%;background:#f87171"></div>
+        <div style="font-weight:800;letter-spacing:.22em;font-size:14px;text-transform:uppercase">Cinema Club</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8b807c;letter-spacing:.08em">ROUND 03</div>
+      </div>
+      <nav style="display:flex;gap:4px;flex-wrap:wrap">
+        <sc-for list="{{ nav }}" as="n" hint-placeholder-count="5">
+          <button onClick="{{ n.go }}" style="background:{{ n.bg }};border:none;border-radius:3px;padding:8px 13px;font-family:Montserrat,sans-serif;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:{{ n.color }};cursor:pointer" style-hover="color:#f2eeec">{{ n.label }}</button>
+        </sc-for>
+      </nav>
+      <div style="display:flex;align-items:center;gap:9px">
+        <div style="width:26px;height:26px;border-radius:50%;background:#3a3536;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;letter-spacing:.04em;color:#cdc3bf">CA</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ HOME ══ -->
+  <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+  <div style="max-width:1180px;margin:0 auto;padding:28px 24px 80px">
+
+    <div style="position:relative;aspect-ratio:21/9;border:1px solid #322e2f;border-radius:4px;overflow:hidden;background:repeating-linear-gradient(115deg,#232021 0 12px,#1f1c1d 12px 24px);display:flex;align-items:center;justify-content:center">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:14px">
+        <div style="width:60px;height:60px;border-radius:50%;border:1px solid #4a4344;display:flex;align-items:center;justify-content:center">
+          <div style="width:0;height:0;border-left:15px solid #f87171;border-top:9px solid transparent;border-bottom:9px solid transparent;margin-left:4px"></div>
+        </div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;color:#8b807c;text-transform:uppercase">Club trailer — round 03 reel</div>
+      </div>
+      <div style="position:absolute;left:16px;top:14px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;color:#6f6461">00:00 / 01:42</div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:44px;margin-top:44px">
+
+      <div>
+        <div style="display:flex;align-items:baseline;gap:12px;border-bottom:1px solid #322e2f;padding-bottom:10px;margin-bottom:20px">
+          <h2 style="margin:0;font-size:15px;font-weight:800;letter-spacing:.18em;text-transform:uppercase">The Board</h2>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8b807c">2 / 5 PICKED</div>
+        </div>
+
+        <sc-for list="{{ queue }}" as="q" hint-placeholder-count="5">
+          <div style="display:flex;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid #262324">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#5f5654;width:18px">{{ q.n }}</div>
+            <div style="width:44px;height:66px;flex:0 0 44px;background:repeating-linear-gradient(115deg,#232021 0 6px,#1f1c1d 6px 12px);border-radius:2px;overflow:hidden;position:relative">
+              <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:3px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:7px;line-height:1.2;color:#6f6461;overflow:hidden">{{ q.short }}</div>
+              <div style="position:absolute;inset:0;background-image:url({{ q.poster }});background-size:cover;background-position:center"></div>
+            </div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:15px;font-weight:700;letter-spacing:.02em;color:{{ q.nameColor }}">{{ q.member }}</div>
+              <div style="font-size:13px;color:#9a908c;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ q.detail }}</div>
+            </div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:{{ q.statusColor }};border:1px solid {{ q.statusBorder }};border-radius:2px;padding:4px 7px;white-space:nowrap">{{ q.status }}</div>
+          </div>
+        </sc-for>
+
+        <div style="margin-top:22px;display:flex;gap:10px;flex-wrap:wrap">
+          <button onClick="{{ goSpin }}" style="background:#f87171;color:#1a1718;border:none;border-radius:3px;padding:12px 18px;font-family:Montserrat,sans-serif;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;cursor:pointer" style-hover="background:#fca5a5">Open the wheel</button>
+          <button onClick="{{ goHistory }}" style="background:transparent;color:#cdc3bf;border:1px solid #3a3536;border-radius:3px;padding:12px 18px;font-family:Montserrat,sans-serif;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;cursor:pointer" style-hover="border-color:#5f5654">All ratings</button>
+        </div>
+      </div>
+
+      <div>
+        <div style="border-bottom:1px solid #322e2f;padding-bottom:10px;margin-bottom:20px">
+          <h2 style="margin:0;font-size:15px;font-weight:800;letter-spacing:.18em;text-transform:uppercase">Up Next</h2>
+        </div>
+        <div style="display:flex;gap:20px">
+          <div onClick="{{ openNext }}" style="width:150px;flex:0 0 150px;aspect-ratio:2/3;background:repeating-linear-gradient(115deg,#232021 0 10px,#1f1c1d 10px 20px);border-radius:3px;overflow:hidden;position:relative;cursor:pointer">
+            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:10px;color:#6f6461">{{ next.title }}</div>
+            <div style="position:absolute;inset:0;background-image:url({{ next.poster }});background-size:cover;background-position:center"></div>
+          </div>
+          <div style="flex:1;min-width:0">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;color:#f87171;text-transform:uppercase">{{ next.when }}</div>
+            <h3 style="margin:8px 0 4px;font-size:24px;font-weight:800;line-height:1.1;letter-spacing:-.01em">{{ next.title }}</h3>
+            <div style="font-size:13px;color:#9a908c">{{ next.meta }}</div>
+            <div style="margin-top:16px;font-size:13px;color:#cdc3bf;line-height:1.6">Picked by <span style="color:#f2eeec;font-weight:700">{{ next.picker }}</span>. {{ next.note }}</div>
+            <button onClick="{{ openNext }}" style="margin-top:18px;background:transparent;color:#f87171;border:1px solid #4a3232;border-radius:3px;padding:9px 14px;font-family:Montserrat,sans-serif;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;cursor:pointer" style-hover="border-color:#f87171">Pick detail</button>
+          </div>
+        </div>
+
+        <div style="border-bottom:1px solid #322e2f;padding-bottom:10px;margin:40px 0 20px">
+          <h2 style="margin:0;font-size:15px;font-weight:800;letter-spacing:.18em;text-transform:uppercase">From the reviews</h2>
+        </div>
+        <sc-for list="{{ quotes }}" as="q" hint-placeholder-count="3">
+          <div style="padding:16px 0;border-bottom:1px solid #262324">
+            <div style="font-size:15px;line-height:1.55;font-style:italic;color:#e4dcd9;text-wrap:pretty">“{{ q.text }}”</div>
+            <div style="margin-top:9px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;color:#8b807c;text-transform:uppercase">{{ q.by }} — {{ q.movie }} · {{ q.score }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ══ HISTORY ══ -->
+  <sc-if value="{{ isHistory }}" hint-placeholder-val="{{ false }}">
+  <div style="max-width:1180px;margin:0 auto;padding:32px 24px 80px">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;border-bottom:1px solid #322e2f;padding-bottom:14px">
+      <h1 style="margin:0;font-size:30px;font-weight:800;letter-spacing:-.01em">Ratings</h1>
+      <div style="display:flex;gap:6px">
+        <sc-for list="{{ roundTabs }}" as="t" hint-placeholder-count="3">
+          <button onClick="{{ t.go }}" style="background:{{ t.bg }};color:{{ t.color }};border:1px solid {{ t.border }};border-radius:3px;padding:8px 14px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;cursor:pointer">{{ t.label }}</button>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:baseline;gap:16px;margin:26px 0 6px">
+      <div style="font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#f87171">{{ round.label }}</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8b807c">{{ round.sub }}</div>
+    </div>
+
+    <div style="overflow-x:auto">
+      <div style="min-width:760px">
+        <div style="display:grid;grid-template-columns:330px repeat(5,1fr) 82px;gap:12px;padding:12px 0;border-bottom:1px solid #322e2f;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;color:#7d7370;text-transform:uppercase">
+          <div>Film</div>
+          <sc-for list="{{ members }}" as="m" hint-placeholder-count="5">
+            <div style="text-align:center">{{ m }}</div>
+          </sc-for>
+          <div style="text-align:right">Avg</div>
+        </div>
+        <sc-for list="{{ round.movies }}" as="mv" hint-placeholder-count="5">
+          <div onClick="{{ mv.open }}" style="display:grid;grid-template-columns:330px repeat(5,1fr) 82px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #262324;cursor:pointer" style-hover="background:#232021">
+            <div style="display:flex;gap:13px;align-items:center;min-width:0">
+              <div style="width:36px;height:54px;flex:0 0 36px;background:repeating-linear-gradient(115deg,#232021 0 6px,#1f1c1d 6px 12px);border-radius:2px;overflow:hidden;position:relative">
+                <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:3px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:7px;line-height:1.2;color:#6f6461;overflow:hidden">{{ mv.short }}</div>
+                <div style="position:absolute;inset:0;background-image:url({{ mv.poster }});background-size:cover;background-position:center"></div>
+              </div>
+              <div style="min-width:0">
+                <div style="font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ mv.title }}</div>
+                <div style="font-size:11px;color:#8b807c;margin-top:3px">{{ mv.sub }}</div>
+              </div>
+            </div>
+            <sc-for list="{{ mv.cells }}" as="c" hint-placeholder-count="5">
+              <div style="text-align:center;font-family:'JetBrains Mono',monospace;font-size:13px;color:{{ c.color }}">{{ c.v }}</div>
+            </sc-for>
+            <div style="text-align:right;font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700;color:{{ mv.avgColor }}">{{ mv.avg }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <h2 style="margin:56px 0 0;font-size:15px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;border-bottom:1px solid #322e2f;padding-bottom:10px">Club stats</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1px;background:#2b2728;border:1px solid #2b2728;margin-top:20px">
+      <sc-for list="{{ stats }}" as="s" hint-placeholder-count="4">
+        <div style="background:#232021;padding:18px 18px 20px">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;color:#7d7370;text-transform:uppercase">{{ s.label }}</div>
+          <div style="font-size:22px;font-weight:800;margin-top:10px;color:#f2eeec">{{ s.value }}</div>
+          <div style="font-size:12px;color:#8b807c;margin-top:5px;line-height:1.5">{{ s.detail }}</div>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="margin-top:32px;border:1px solid #2b2728;background:#232021;padding:22px">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;color:#7d7370;text-transform:uppercase;margin-bottom:16px">Average score given — all rounds</div>
+      <sc-for list="{{ memberAvgs }}" as="m" hint-placeholder-count="5">
+        <div style="display:flex;align-items:center;gap:14px;padding:7px 0">
+          <div style="width:74px;font-size:13px;font-weight:600">{{ m.name }}</div>
+          <div style="flex:1;height:7px;background:#2b2728;border-radius:4px;overflow:hidden">
+            <div style="height:100%;width:{{ m.pct }};background:{{ m.barColor }};border-radius:4px"></div>
+          </div>
+          <div style="width:52px;text-align:right;font-family:'JetBrains Mono',monospace;font-size:13px;color:#cdc3bf">{{ m.avg }}</div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ══ SPINNER ══ -->
+  <sc-if value="{{ isSpin }}" hint-placeholder-val="{{ false }}">
+  <div style="max-width:1180px;margin:0 auto;padding:36px 24px 80px">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:56px;align-items:center">
+      <div style="display:flex;flex-direction:column;align-items:center">
+        <div style="position:relative;width:100%;max-width:420px;aspect-ratio:1">
+          <div style="position:absolute;left:50%;top:-6px;transform:translateX(-50%);z-index:3;width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-top:22px solid #f87171"></div>
+          <div ref="{{ wheelRef }}" style="position:absolute;inset:0;border-radius:50%;border:2px solid #3a3536;background:conic-gradient(#2a2627 0deg 72deg,#232021 72deg 144deg,#2a2627 144deg 216deg,#232021 216deg 288deg,#2a2627 288deg 360deg);transition:transform 4.6s cubic-bezier(.13,.72,.11,1);box-shadow:0 0 0 10px #1b1819,0 24px 60px rgba(0,0,0,.55)">
+            <sc-for list="{{ wedges }}" as="w" hint-placeholder-count="5">
+              <div style="position:absolute;left:50%;top:50%;width:50%;height:2px;transform-origin:0 50%;transform:rotate({{ w.deg }}deg)">
+                <div style="position:absolute;left:26%;top:-11px;font-size:15px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#e4dcd9;white-space:nowrap;transform:rotate({{ w.flip }}deg)">{{ w.name }}</div>
+              </div>
+            </sc-for>
+            <sc-for list="{{ spokes }}" as="s" hint-placeholder-count="5">
+              <div style="position:absolute;left:50%;top:50%;width:50%;height:1px;background:#3a3536;transform-origin:0 50%;transform:rotate({{ s }}deg)"></div>
+            </sc-for>
+          </div>
+          <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:74px;height:74px;border-radius:50%;background:#1b1819;border:2px solid #3a3536;z-index:2;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.12em;color:#7d7370;text-align:center;line-height:1.4">R03<br/>PICK</div>
+        </div>
+        <button onClick="{{ spin }}" style="margin-top:38px;background:#f87171;color:#1a1718;border:none;border-radius:3px;padding:16px 46px;font-family:Montserrat,sans-serif;font-size:14px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;cursor:pointer" style-hover="background:#fca5a5">{{ spinLabel }}</button>
+      </div>
+
+      <div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.16em;color:#f87171;text-transform:uppercase">The wheel decides</div>
+        <h1 style="margin:12px 0 0;font-size:46px;line-height:.98;font-weight:800;letter-spacing:-.02em;text-wrap:pretty">{{ headline }}</h1>
+        <p style="font-size:15px;line-height:1.65;color:#a9a09c;max-width:44ch;margin:18px 0 0">{{ blurb }}</p>
+
+        <div style="margin-top:34px;border-top:1px solid #322e2f;padding-top:18px">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;color:#7d7370;text-transform:uppercase;margin-bottom:6px">Spin log — round 03</div>
+          <sc-for list="{{ spinLog }}" as="l" hint-placeholder-count="3">
+            <div style="display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid #262324">
+              <div style="font-size:14px;font-weight:700">{{ l.name }}</div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8b807c;text-align:right">{{ l.detail }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ══ MOVIE DETAIL ══ -->
+  <sc-if value="{{ isMovie }}" hint-placeholder-val="{{ false }}">
+  <div style="max-width:1180px;margin:0 auto;padding:28px 24px 80px">
+    <button onClick="{{ goHistory }}" style="background:none;border:none;padding:0;color:#8b807c;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;cursor:pointer;text-transform:uppercase" style-hover="color:#f87171">← All ratings</button>
+
+    <div style="display:grid;grid-template-columns:280px 1fr;gap:44px;margin-top:24px;align-items:start">
+      <div style="aspect-ratio:2/3;background:repeating-linear-gradient(115deg,#232021 0 10px,#1f1c1d 10px 20px);border-radius:3px;overflow:hidden;position:relative">
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:14px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:#6f6461">{{ movie.title }}</div>
+        <div style="position:absolute;inset:0;background-image:url({{ movie.poster }});background-size:cover;background-position:center"></div>
+      </div>
+
+      <div style="min-width:0">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;color:#f87171;text-transform:uppercase">{{ movie.roundLabel }}</div>
+        <h1 style="margin:10px 0 0;font-size:44px;line-height:1;font-weight:800;letter-spacing:-.02em;text-wrap:pretty">{{ movie.title }}</h1>
+        <div style="font-size:15px;color:#9a908c;margin-top:10px">{{ movie.meta }}</div>
+
+        <div style="display:flex;gap:44px;align-items:flex-end;margin-top:30px;flex-wrap:wrap">
+          <div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;color:#7d7370;text-transform:uppercase">Club average</div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:52px;font-weight:700;line-height:1;color:{{ movie.avgColor }};margin-top:6px">{{ movie.avg }}</div>
+          </div>
+          <div style="display:grid;gap:9px">
+            <div><span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;color:#7d7370;text-transform:uppercase">Picked by </span><span style="font-size:14px;font-weight:700">{{ movie.picker }}</span></div>
+            <div><span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;color:#7d7370;text-transform:uppercase">Watched </span><span style="font-size:14px;font-weight:600;color:#cdc3bf">{{ movie.watched }}</span></div>
+            <div><span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;color:#7d7370;text-transform:uppercase">Spread </span><span style="font-size:14px;font-weight:600;color:#cdc3bf">{{ movie.spread }}</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1px;background:#2b2728;border:1px solid #2b2728;margin-top:48px">
+      <sc-for list="{{ movie.reviews }}" as="r" hint-placeholder-count="5">
+        <div style="background:#232021;padding:20px;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px">
+            <div style="font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase">{{ r.name }}</div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:19px;font-weight:700;color:{{ r.color }}">{{ r.score }}</div>
+          </div>
+          <div style="font-size:13px;line-height:1.6;color:#a9a09c;text-wrap:pretty">{{ r.text }}</div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ══ ACCOUNT ══ -->
+  <sc-if value="{{ isAccount }}" hint-placeholder-val="{{ false }}">
+  <div style="max-width:520px;margin:0 auto;padding:56px 24px 80px">
+    <h1 style="margin:0 0 28px;font-size:26px;font-weight:800;letter-spacing:-.01em">Account</h1>
+    <div style="display:grid;gap:18px">
+      <label style="display:grid;gap:7px">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;color:#7d7370;text-transform:uppercase">Display name</span>
+        <input value="Caleb" style="background:#232021;border:1px solid #322e2f;border-radius:3px;padding:11px 13px;color:#f2eeec;font-family:Montserrat,sans-serif;font-size:14px"/>
+      </label>
+      <label style="display:grid;gap:7px">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;color:#7d7370;text-transform:uppercase">Email</span>
+        <input value="caleb@cinemaclub.tv" style="background:#232021;border:1px solid #322e2f;border-radius:3px;padding:11px 13px;color:#f2eeec;font-family:Montserrat,sans-serif;font-size:14px"/>
+      </label>
+      <div style="display:flex;gap:10px;margin-top:6px">
+        <button style="background:#f87171;color:#1a1718;border:none;border-radius:3px;padding:11px 18px;font-family:Montserrat,sans-serif;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;cursor:pointer" style-hover="background:#fca5a5">Save</button>
+        <button style="background:transparent;color:#9a908c;border:1px solid #322e2f;border-radius:3px;padding:11px 18px;font-family:Montserrat,sans-serif;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;cursor:pointer" style-hover="color:#f87171;border-color:#4a3232">Sign out</button>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+</div>]]>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:900}}">
+const MEMBERS = ['Caleb','Jacob','Nate','Sanjay','Tyler'];
+const P = 'https://image.tmdb.org/t/p/w342';
+
+const DATA = [
+  { round: 1, label: 'Round 01', sub: 'Feb – Apr 2026 · complete', movies: [
+    { id:'opp', title:'Oppenheimer', year:2023, director:'Christopher Nolan', picker:'Caleb', watched:'14 Feb 2026',
+      poster:P+'/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg',
+      r:{Caleb:9.25,Jacob:8.00,Nate:7.75,Sanjay:9.50,Tyler:6.25},
+      rev:{Caleb:'Three hours and I never checked the time. The hearing scenes are the whole movie.',
+           Jacob:'Superb craft, but the sound mix flattens every conversation into the same roar.',
+           Nate:'Great performance, exhausting structure. I wanted twenty fewer cross-cuts.',
+           Sanjay:'The best thing about it is that it trusts you to keep up. Trinity sequence is perfect.',
+           Tyler:'A very loud man being sad in rooms. Fine, not the masterpiece everyone promised.'} },
+    { id:'perks', title:'The Perks of Being a Wallflower', year:2012, director:'Stephen Chbosky', picker:'Sanjay', watched:'28 Feb 2026',
+      poster:'',
+      r:{Caleb:6.50,Jacob:7.25,Nate:5.00,Sanjay:9.00,Tyler:7.75},
+      rev:{Caleb:'Sincere in a way I was not ready for at 9pm on a Saturday.',
+           Jacob:'Ezra Miller is doing something no one else in the film is doing, and it works.',
+           Nate:'Felt written for someone who is not me. The tunnel scene is genuinely great though.',
+           Sanjay:'I have watched this eleven times. I am not going to be objective and I refuse to pretend.',
+           Tyler:'Better than I expected. Cried once, will deny it.'} },
+    { id:'parasite', title:'Parasite', year:2019, director:'Bong Joon Ho', picker:'Nate', watched:'14 Mar 2026',
+      poster:P+'/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg',
+      r:{Caleb:9.00,Jacob:9.50,Nate:9.75,Sanjay:8.25,Tyler:9.25},
+      rev:{Caleb:'The tonal turn in the basement is still the best thirty seconds of the decade.',
+           Jacob:'Every frame is doing structural work. Nothing wasted.',
+           Nate:'Picked it because I wanted to see four people discover it. Worth it.',
+           Sanjay:'Brilliant, though the last act tips slightly further into farce than it needs to.',
+           Tyler:'Only movie this round where nobody talked over it.'} },
+    { id:'whiplash', title:'Whiplash', year:2014, director:'Damien Chazelle', picker:'Tyler', watched:'29 Mar 2026',
+      poster:P+'/7fn624j5lj3xTme2SgiLCeuedmO.jpg',
+      r:{Caleb:8.75,Jacob:8.50,Nate:9.00,Sanjay:7.00,Tyler:9.90},
+      rev:{Caleb:'Edited like a thriller. The tempo argument is a knife fight.',
+           Jacob:'Simmons is terrifying, but the film agrees with him more than it admits.',
+           Nate:'The final nine minutes justify everything before them.',
+           Sanjay:'Impressive, mean, a little hollow. I did not believe the ending.',
+           Tyler:'My pick, my highest score, no notes, no regrets.'} },
+    { id:'orient', title:'Murder on the Orient Express', year:2017, director:'Kenneth Branagh', picker:'Jacob', watched:'12 Apr 2026',
+      poster:'',
+      r:{Caleb:4.25,Jacob:7.50,Nate:3.75,Sanjay:5.50,Tyler:4.00},
+      rev:{Caleb:'A beautiful train and nothing happening on it.',
+           Jacob:'You are all wrong. The moustache is a bit, and the bit is committed to.',
+           Nate:'The lowest score I have given and I stand by it.',
+           Sanjay:'Handsome, inert. Everyone is famous and nobody is a character.',
+           Tyler:'Jacob owes us for this one.'} } ] },
+  { round: 2, label: 'Round 02', sub: 'May – Jul 2026 · 4 of 5 watched', movies: [
+    { id:'pastlives', title:'Past Lives', year:2023, director:'Celine Song', picker:'Sanjay', watched:'9 May 2026',
+      poster:P+'/k3waqVXSnvCZWfJYNtdamTgTtTA.jpg',
+      r:{Caleb:8.00,Jacob:7.75,Nate:8.50,Sanjay:9.25,Tyler:6.75},
+      rev:{Caleb:'The bar scene is twenty minutes of three people being decent to each other. Devastating.',
+           Jacob:'Quiet to a fault in the middle stretch, then it lands.',
+           Nate:'Best last shot we have watched as a club.',
+           Sanjay:'I picked it to make you all sit with something slow. It worked.',
+           Tyler:'Lovely. Also I fell asleep for eight minutes and missed nothing.'} },
+    { id:'furyroad', title:'Mad Max: Fury Road', year:2015, director:'George Miller', picker:'Tyler', watched:'31 May 2026',
+      poster:P+'/8tZYtuWezp8JbcsvHYO0O46tFbo.jpg',
+      r:{Caleb:9.00,Jacob:8.75,Nate:8.00,Sanjay:7.50,Tyler:9.75},
+      rev:{Caleb:'Geography perfectly legible at all times, at that speed. Absurd achievement.',
+           Jacob:'Practical effects hold up. The colour grade does not, quite.',
+           Nate:'Loud, lean, no fat on it.',
+           Sanjay:'Great chase, thin between chases.',
+           Tyler:'Chrome. Witness it.'} },
+    { id:'zodiac', title:'Zodiac', year:2007, director:'David Fincher', picker:'Caleb', watched:'21 Jun 2026',
+      poster:'',
+      r:{Caleb:8.50,Jacob:9.00,Nate:8.25,Sanjay:7.75,Tyler:8.00},
+      rev:{Caleb:'A film about paperwork that runs like a horror movie.',
+           Jacob:'The basement scene. That is all I want to say.',
+           Nate:'Two hours forty and it earns each one.',
+           Sanjay:'Great, though the Gyllenhaal half is weaker than the Ruffalo half.',
+           Tyler:'Solid. Not a rewatch.'} },
+    { id:'inbruges', title:'In Bruges', year:2008, director:'Martin McDonagh', picker:'Jacob', watched:'19 Jul 2026',
+      poster:'',
+      r:{Jacob:9.00,Nate:8.75,Tyler:8.25},
+      rev:{Jacob:'Redemption pick after the train. I think it counts.',
+           Nate:'Funnier and sadder than I remembered.',
+           Tyler:'Fine, Jacob. You are forgiven.'} },
+    { id:'arrival', title:'Arrival', year:2016, director:'Denis Villeneuve', picker:'Nate', watched:'Scheduled 6 Sep',
+      poster:P+'/x2FJsf1ElAgr63Y3PNPtJrcmpoe.jpg', r:{}, rev:{} } ] },
+  { round: 3, label: 'Round 03', sub: 'Aug 2026 · picking', movies: [
+    { id:'heat', title:'Heat', year:1995, director:'Michael Mann', picker:'Nate', watched:'Not yet watched',
+      poster:P+'/umSVjVdbVwtx5ryCA2QXL44Durm.jpg', r:{}, rev:{} },
+    { id:'aftersun', title:'Aftersun', year:2022, director:'Charlotte Wells', picker:'Tyler', watched:'Not yet watched',
+      poster:'', r:{}, rev:{} } ] }
+];
+
+const f2 = n => n.toFixed(2);
+const scoreColor = n => n >= 8.5 ? '#f2eeec' : n >= 6.5 ? '#cdc3bf' : n >= 5 ? '#9a908c' : '#f87171';
+
+class Component extends DCLogic {
+  state = { screen:'home', movieId:'heat', openRound:1, spinning:false, result:null, angle:0 };
+
+  go = s => () => { this.setState({ screen:s }); window.scrollTo(0,0); };
+  openMovie = id => () => { this.setState({ screen:'movie', movieId:id }); window.scrollTo(0,0); };
+
+  spin = () => {
+    if (this.state.spinning) return;
+    const i = Math.floor(Math.random()*5);
+    const target = 360*6 + (360 - i*72);
+    const angle = this.state.angle + target;
+    this.setState({ spinning:true, result:null, angle });
+    if (this.wheel) this.wheel.style.transform = `rotate(${angle}deg)`;
+    setTimeout(() => this.setState({ spinning:false, result:MEMBERS[i] }), 4700);
+  };
+
+  allMovies() { return DATA.flatMap(r => r.movies.map(m => ({...m, round:r.round, roundLabel:r.label}))); }
+
+  renderVals() {
+    const s = this.state;
+    const nav = [['home','Home'],['history','Ratings'],['spin','The Wheel'],['account','Account']]
+      .map(([k,label]) => ({ label, go:this.go(k),
+        color: s.screen===k || (k==='history'&&s.screen==='movie') ? '#f2eeec' : '#8b807c',
+        bg: s.screen===k || (k==='history'&&s.screen==='movie') ? '#2b2728' : 'transparent' }));
+
+    const rated = this.allMovies().filter(m => Object.keys(m.r).length === 5);
+    const avgOf = m => Object.values(m.r).reduce((a,b)=>a+b,0)/Object.values(m.r).length;
+    const sdOf = m => { const v=Object.values(m.r); const a=avgOf(m); return Math.sqrt(v.reduce((s,x)=>s+(x-a)**2,0)/v.length); };
+
+    const memberAvgs = MEMBERS.map(n => {
+      const vals = rated.map(m => m.r[n]).filter(v => v != null);
+      const a = vals.reduce((x,y)=>x+y,0)/vals.length;
+      return { name:n, raw:a, avg:f2(a), pct:(a*10)+'%', barColor: a>=8 ? '#f87171' : '#5f5654' };
+    });
+    const harsh = memberAvgs.slice().sort((a,b)=>a.raw-b.raw)[0];
+    const kind = memberAvgs.slice().sort((a,b)=>b.raw-a.raw)[0];
+    const divisive = rated.slice().sort((a,b)=>sdOf(b)-sdOf(a))[0];
+    const roundAvg = r => { const ms = DATA.find(d=>d.round===r).movies.filter(m=>Object.keys(m.r).length===5); return ms.reduce((s,m)=>s+avgOf(m),0)/ms.length; };
+    const bestRound = [1,2].sort((a,b)=>roundAvg(b)-roundAvg(a))[0];
+    const best = rated.slice().sort((a,b)=>avgOf(b)-avgOf(a))[0];
+
+    const rd = DATA.find(d => d.round === s.openRound);
+    const round = { label: rd.label, sub: rd.sub, movies: rd.movies.map(m => {
+      const has = Object.keys(m.r).length === 5;
+      return { title:m.title, short:m.title, sub:`${m.year} · ${m.director} · picked by ${m.picker}`, poster:m.poster, open:this.openMovie(m.id),
+        avg: has ? f2(avgOf(m)) : '—', avgColor: has ? scoreColor(avgOf(m)) : '#5f5654',
+        cells: MEMBERS.map(n => m.r[n] != null ? { v:f2(m.r[n]), color:scoreColor(m.r[n]) } : { v:'·', color:'#4a4344' }) };
+    })};
+
+    const queue = [
+      { n:'01', member:'Nate', status:'Picked', detail:'Heat (1995) · Michael Mann', short:'Heat', poster:DATA[2].movies[0].poster, statusColor:'#cdc3bf', statusBorder:'#3a3536', nameColor:'#f2eeec' },
+      { n:'02', member:'Tyler', status:'Picked', detail:'Aftersun (2022) · Charlotte Wells', short:'Aftersun', poster:DATA[2].movies[1].poster, statusColor:'#cdc3bf', statusBorder:'#3a3536', nameColor:'#f2eeec' },
+      { n:'03', member:'Caleb', status:'On the clock · 6 days left', detail:'Two weeks to pick — due 4 Sep 2026', short:'—', poster:'', statusColor:'#f87171', statusBorder:'#4a3232', nameColor:'#f87171' },
+      { n:'04', member:'Sanjay', status:'Waiting', detail:'Spins after Caleb locks in', short:'—', poster:'', statusColor:'#7d7370', statusBorder:'#2b2728', nameColor:'#a9a09c' },
+      { n:'05', member:'Jacob', status:'Waiting', detail:'Spins last this round', short:'—', poster:'', statusColor:'#7d7370', statusBorder:'#2b2728', nameColor:'#a9a09c' }
+    ];
+
+    const mv = this.allMovies().find(m => m.id === s.movieId) || this.allMovies()[0];
+    const mvHas = Object.keys(mv.r).length > 0;
+    const mvVals = Object.values(mv.r);
+    const movie = {
+      title: mv.title, poster: mv.poster, roundLabel: mv.roundLabel, picker: mv.picker, watched: mv.watched,
+      meta: `${mv.year} · dir. ${mv.director}`,
+      avg: mvHas && mvVals.length===5 ? f2(avgOf(mv)) : '—',
+      avgColor: mvHas && mvVals.length===5 ? scoreColor(avgOf(mv)) : '#5f5654',
+      spread: mvHas ? `${f2(Math.min(...mvVals))} – ${f2(Math.max(...mvVals))}` : 'awaiting scores',
+      reviews: MEMBERS.map(n => ({ name:n, score: mv.r[n] != null ? f2(mv.r[n]) : '—', color: mv.r[n] != null ? scoreColor(mv.r[n]) : '#4a4344',
+        text: mv.rev[n] || 'No review yet.' }))
+    };
+
+    const quotePool = [
+      { text:'A film about paperwork that runs like a horror movie.', by:'Caleb', movie:'Zodiac', score:'8.50' },
+      { text:'You are all wrong. The moustache is a bit, and the bit is committed to.', by:'Jacob', movie:'Murder on the Orient Express', score:'7.50' },
+      { text:'Lovely. Also I fell asleep for eight minutes and missed nothing.', by:'Tyler', movie:'Past Lives', score:'6.75' },
+      { text:'The lowest score I have given and I stand by it.', by:'Nate', movie:'Murder on the Orient Express', score:'3.75' },
+      { text:'I have watched this eleven times. I am not going to be objective and I refuse to pretend.', by:'Sanjay', movie:'The Perks of Being a Wallflower', score:'9.00' },
+      { text:'Chrome. Witness it.', by:'Tyler', movie:'Mad Max: Fury Road', score:'9.75' }
+    ];
+    if (!this._quotes) this._quotes = quotePool.sort(() => Math.random()-0.5).slice(0,3);
+
+    return {
+      nav, members:MEMBERS, queue, round, movie, memberAvgs,
+      isHome: s.screen==='home', isHistory: s.screen==='history', isSpin: s.screen==='spin',
+      isMovie: s.screen==='movie', isAccount: s.screen==='account',
+      goSpin:this.go('spin'), goHistory:this.go('history'), openNext:this.openMovie('arrival'),
+      quotes: this._quotes,
+      next: { title:'Arrival', poster:DATA[1].movies[4].poster, when:'Sunday 6 Sep · 8pm · Nate’s',
+        meta:'2016 · dir. Denis Villeneuve', picker:'Nate',
+        note:'Last film of round 2. Round 3 starts the moment the credits roll.' },
+      roundTabs: [3,2,1].map(r => ({ label:'R0'+r, go:() => this.setState({ openRound:r }),
+        color: s.openRound===r ? '#f2eeec' : '#8b807c', bg: s.openRound===r ? '#2b2728' : 'transparent',
+        border: s.openRound===r ? '#4a4344' : '#2b2728' })),
+      stats: [
+        { label:'Harshest critic', value:harsh.name, detail:`${harsh.avg} average across ${rated.length} films` },
+        { label:'Softest touch', value:kind.name, detail:`${kind.avg} average — has never scored below 6.00` },
+        { label:'Most divisive pick', value:divisive.title, detail:`${f2(Math.min(...Object.values(divisive.r)))} to ${f2(Math.max(...Object.values(divisive.r)))} · σ ${f2(sdOf(divisive))}` },
+        { label:'Highest-rated round', value:'Round 0'+bestRound, detail:`${f2(roundAvg(bestRound))} club average` },
+        { label:'Best film so far', value:best.title, detail:`${f2(avgOf(best))} · picked by ${best.picker}` },
+        { label:'Ratings logged', value:String(this.allMovies().reduce((n,m)=>n+Object.keys(m.r).length,0)), detail:'across 3 rounds, 12 films' }
+      ],
+      wedges: MEMBERS.map((name,i) => { const deg = i*72 + 36; return { name, deg, flip: (deg > 90 && deg < 270) ? 180 : 0 }; }),
+      spokes: [0,72,144,216,288],
+      wheelRef: el => { this.wheel = el; },
+      spin: this.spin,
+      spinLabel: s.spinning ? 'Spinning…' : s.result ? 'Spin again' : 'Spin',
+      headline: s.result ? `${s.result} is up.` : s.spinning ? 'Round and round.' : 'Who picks next?',
+      blurb: s.result
+        ? `${s.result} has two weeks — until 12 Sep 2026 — to name a film. No takebacks once it is on the board, and the rest of the wheel stays locked until the pick lands.`
+        : 'Five names, one wheel. Whoever it lands on has fourteen days to put a film on the board. The wheel does not take requests and it does not accept appeals.',
+      spinLog: [
+        { name:'Nate', detail:'12 Aug · picked Heat in 3 days' },
+        { name:'Tyler', detail:'19 Aug · picked Aftersun in 1 day' },
+        { name:'Caleb', detail:'21 Aug · on the clock' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
