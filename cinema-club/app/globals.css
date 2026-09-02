@@ -29,6 +29,45 @@
   /* type */
   --font-sans: var(--font-montserrat);
   --font-mono: var(--font-jetbrains-mono);
+
+  /* animations */
+  --animate-fade-in: fade-in 10s;
+    @keyframes fade-in {
+      0% {
+        opacity: 0;
+      }
+      10% {
+        opacity: 0;
+      }
+      100% {
+        opacity: 1;
+      }
+    }
+  --animate-curtain: curtain 3.5s cubic-bezier(.65,0,.35,1) forwards;
+  @keyframes curtain {
+    from { clip-path: inset(0 100% 0 0); }
+    to   { clip-path: inset(0 0 0 0); }
+  }
+  --animate-period-drop: period-drop 0.5s ease-out 3.5s both;
+  @keyframes period-drop {
+    0% {
+      opacity: 0;
+      transform: translateY(-60px);
+    }
+    55% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    68% {
+      transform: translateY(3px) scale(1.2, 0.8);   /* squash on impact */
+    }
+    82% {
+      transform: translateY(-6px) scale(0.92, 1.08); /* small rebound */
+    }
+    100% {
+      transform: translateY(0) scale(1);
+    }
+  }
 }
 
 body {

@@ -20,6 +20,9 @@ export const requireSession = cache(async () => {
 
 // Gets picks from database
 export async function getPicks() {
-  await requireSession();
+  const user = await getCurrentUser();
+  if (!user) { 
+    return [];
+  }
   return db.select().from(pick).orderBy(desc(pick.roundNumber));
 }
