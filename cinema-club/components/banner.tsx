@@ -109,23 +109,27 @@ function Video({ pauseLoop } : { pauseLoop: boolean }) {
 function HeroContent({ onWatchTrailer, canPlay}: 
     { onWatchTrailer: () => void; canPlay: boolean }) {
         return (
+            <>
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-6 px-4 text-center">
-            <h1 className="font-sans text-5xl font-extrabold uppercase tracking-[.05em] text-bone sm:text-7xl">
-                <span className="animate-curtain">Absolute Cinema</span>
-                <span className="period-drop inline-block animate-period-drop">.</span>
-            </h1>
-            <button
-                onClick={onWatchTrailer}
-                disabled={!canPlay}
-                className="inline-flex items-center gap-2 rounded-[3px] bg-accent 
-                px-6 py-3 font-sans text-sm font-bold uppercase tracking-[.1em] 
-                text-bone transition-colors hover:bg-accent-hover 
-                disabled:cursor-not-allowed disabled:opacity-40"
-            >
-                <PlayIcon className="h-4 w-4" />
-                Watch Trailer
-            </button>
+                <h1 className="font-sans text-5xl font-extrabold uppercase tracking-[.05em] text-bone sm:text-7xl">
+                    <span className="animate-curtain">Absolute Cinema</span>
+                    <span className="period-drop inline-block animate-period-drop">.</span>
+                </h1>
             </div>
+            <div className="absolute left-1/2 top-[87.5%] -translate-x-1/2 -translate-y-1/2 px-4">
+                <button
+                    onClick={onWatchTrailer}
+                    disabled={!canPlay}
+                    className="inline-flex items-center gap-2 rounded-[3px] bg-accent 
+                    px-6 py-3 font-sans text-sm font-bold uppercase tracking-[.1em] 
+                    text-bone transition-colors hover:bg-accent-hover 
+                    disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                    <PlayIcon className="h-4 w-4" />
+                    Watch Trailer
+                </button>
+            </div>
+            </>
         );
 }
 
