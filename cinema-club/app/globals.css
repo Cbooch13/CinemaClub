@@ -1,26 +1,37 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@theme {
+  /* grounds */
+  --color-ground-deep: #171516; /* html/body base — only visible at edges/overscroll */
+  --color-ground: #1e1c1d;      /* app background */
+  --color-surface: #232021;     /* rows, cards, hover backgrounds */
+  --color-surface-raised: #2b2728; /* stat tiles, active nav pill */
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  /* text */
+  --color-bone: #f2eeec;      /* primary text, headings, high ratings (>= 8.5) */
+  --color-bone-dim: #cdc3bf;  /* secondary text, mid-high ratings (>= 6.5) */
+  --color-muted: #8b807c;     /* meta labels, uppercase mono tags */
+  --color-faint: #6f6461;     /* least-prominent text, placeholders */
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* borders */
+  --color-hairline: #322e2f;      /* standard divider lines */
+  --color-border: #3a3536;        /* stronger border — rings, button outlines */
+  --color-hairline-warn: #4a3232; /* warning-tinted border ("on the clock," destructive hover) */
+
+  /* accent */
+  --color-accent: #f87171;       /* primary CTA, active nav state, low ratings (warning) */
+  --color-accent-hover: #fca5a5; /* accent hover state */
+  --color-accent-ink: #1a1718;   /* text color placed on top of accent backgrounds */
+
+  /* ratings scale */
+  --color-score-mid: #9a908c; /* the ">= 5" middle tier in the ratings color scale */
+
+  /* type */
+  --font-sans: var(--font-montserrat);
+  --font-mono: var(--font-jetbrains-mono);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-ground);
+  color: var(--color-bone);
 }

@@ -1,14 +1,9 @@
-import { db } from '@/lib/db/client';
-import { pick } from '@/lib/db/schema';
-import { desc, eq } from 'drizzle-orm';
+import { getPicks } from '@/lib/dal';
 
 export const dynamic = 'force-dynamic';
 
 export default async function RatingsPage() {
-  const allPicks = await db
-    .select()
-    .from(pick)
-    .orderBy(desc(pick.roundNumber))
+  const allPicks = await getPicks()
 
   return (
     <main className="p-8">
