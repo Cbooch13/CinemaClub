@@ -17,7 +17,7 @@ export function NavBar() {
     const pathname = usePathname();
 
     return (
-        <nav className="sticky top-0 z-20 w-full border-b border-accent bg-ground/80 backdrop-blur-md backdrop-saturate-[1.8] transition-colors duration-200">
+        <nav className="sticky top-0 z-20 w-full border-b border-accent bg-ground-deep/85 backdrop-blur-md backdrop-saturate-[1.8] transition-colors duration-200">
             <div className="mx-auto flex items-center justify-between px-6 py-2">
                 {/* Home button / icon */}
                 <Link href="/" className="shrink-0">
