@@ -1,20 +1,14 @@
-import { getPicks } from '@/lib/dal';
-
-export const dynamic = 'force-dynamic';
+import { getRatingsMatrix, getMembers } from '@/lib/dal';
+import RatingsMatrix from '@/components/ratings-matrix';
 
 export default async function RatingsPage() {
-  const allPicks = await getPicks()
+  const allPicks = await getRatingsMatrix(0);
+  const allMembers = await getMembers();
 
   return (
     <main className="p-8">
       <h1 className="mb-4 text-2xl font-bold">Movie Picks</h1>
-      <ul className="space-y-2">
-        {allPicks.map((pick) => (
-          <li key={pick.id} className="rounded border p-3">
-            <p>{pick.title}</p>
-          </li>
-        ))}
-      </ul>
+      <RatingsMatrix matrix={allPicks} members={allMembers} />
     </main>
   );
 }

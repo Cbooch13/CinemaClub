@@ -1,6 +1,6 @@
 import {
-  pgTable, uuid, text, integer, numeric, date, timestamp,
-  primaryKey, unique, index, check, boolean, pgSchema
+    pgTable, uuid, text, integer, numeric, date, timestamp,
+    primaryKey, unique, index, check, boolean, pgSchema
 } from 'drizzle-orm/pg-core'
 import { sql } from 'drizzle-orm'
 
@@ -52,33 +52,33 @@ export const authUser = neonAuth.table('user', {
 
 
 //Each user picks 
-export const pick = pgTable('picks', {
+export const picks = pgTable('picks', {
     id: uuid('id').primaryKey().defaultRandom(),
     tmdbId: integer('tmdb_id').unique(),
     title: text('title').notNull(),
     director: text('director'),
     year: integer('year'),
-    
-    chosenBy: uuid('chosen_by').notNull().references(() => authUser.id), 
+
+    chosenBy: uuid('chosen_by').notNull().references(() => authUser.id),
     heldOn: date('held_on'),
     roundNumber: integer('round_number').notNull(),
-    
+
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
-}, (p) => [ 
+}, (p) => [
     unique('one_pick_per_member').on(p.chosenBy, p.roundNumber),
 ]);
 
-export const rating = pgTable('ratings', {
+export const ratings = pgTable('ratings', {
     userId: uuid('user_id').notNull().references(() => authUser.id),
-    pickId: uuid('pick_id').notNull().references(() => pick.id),
-    rating: numeric('rating', {precision: 4, scale: 2}).notNull(),
+    pickId: uuid('pick_id').notNull().references(() => picks.id),
+    score: numeric('rating', { precision: 4, scale: 2 }).notNull(),
     review: text('review'),
 
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
 }, (r) => [ //Checks that 0 <= rating <= 10
-    primaryKey({columns: [r.userId, r.pickId]}),
-    check('ratings_score_range', sql`${r.rating} >= 0 and ${r.rating} <= 10`)
+    primaryKey({ columns: [r.userId, r.pickId] }),
+    check('ratings_score_range', sql`${r.score} >= 0 and ${r.score} <= 10`)
 ]);
 
 

@@ -1,32 +1,31 @@
-
-
 -- Cinema Club seed: picks + ratings.
 -- Matches members by name in neon_auth."user" — swap to email if names aren't unique there.
--- "Dominique" on Austin Powers is inserted as Sanjay.
 -- round_number is NOT NULL so it has to be supplied: read from sheet order as
 -- films 1-5 = round 1, 6-10 = round 2, 11-12 = round 3 (in progress).
+-- year / held_on / tmdb_id added 2026-09-02: held_on from watch-date list,
+-- tmdb_id from a TMDB search script run against year-disambiguated titles
 
 with m as (
   select name, id from neon_auth."user"
   where name in ('Tyler', 'Sanjay', 'Jacob', 'Nate', 'Caleb')
 ),
 new_picks as (
-  insert into picks (title, director, chosen_by, round_number)
-  select v.title, v.director, m.id, v.round
+  insert into picks (title, director, chosen_by, round_number, year, held_on, tmdb_id)
+  select v.title, v.director, m.id, v.round, v.year, v.held_on, v.tmdb_id
   from (values
-    ('Oppenheimer',                                 'Christopher Nolan', 'Tyler',  1),
-    ('The Perks of Being a Wallflower',             'Stephen Chbosky',   'Sanjay', 1),
-    ('Parasite',                                    'Bong Joon Ho',      'Jacob',  1),
-    ('Murder on the Orient Express',                'Kenneth Branagh',   'Nate',   1),
-    ('Whiplash',                                    'Damien Chazelle',   'Caleb',  1),
-    ('Raising Arizona',                             'Coen Brothers',     'Tyler',  2),
-    ('Barbarian',                                   'Zach Cregger',      'Jacob',  2),
-    ('Moonlight',                                   'Barry Jenkins',     'Sanjay', 2),
-    ('The Green Mile',                              'Frank Darabont',    'Nate',   2),
-    ('Austin Powers: International Man of Mystery', 'Jay Roach',         'Caleb',  2),
-    ('Sling Blade',                                 'Billy Bob Thornton','Nate',   3),
-    ('A League of Their Own',                       'Penny Marshall',    'Sanjay', 3)
-  ) as v(title, director, member, round)
+    ('Oppenheimer',                                 'Christopher Nolan', 'Tyler',  1, 2023, '2025-04-15'::date, 872585),
+    ('The Perks of Being a Wallflower',             'Stephen Chbosky',   'Sanjay', 1, 2012, '2025-05-18'::date, 84892),
+    ('Parasite',                                    'Bong Joon Ho',      'Jacob',  1, 2019, '2025-06-30'::date, 496243),
+    ('Murder on the Orient Express',                'Kenneth Branagh',   'Nate',   1, 2017, '2025-07-17'::date, 392044),
+    ('Whiplash',                                    'Damien Chazelle',   'Caleb',  1, 2014, '2025-08-10'::date, 244786),
+    ('Raising Arizona',                             'Coen Brothers',     'Tyler',  2, 1987, '2025-09-16'::date, 378),
+    ('Barbarian',                                   'Zach Cregger',      'Jacob',  2, 2022, '2025-10-26'::date, 913290),
+    ('Moonlight',                                   'Barry Jenkins',     'Sanjay', 2, 2016, '2025-12-30'::date, 376867),
+    ('The Green Mile',                              'Frank Darabont',    'Nate',   2, 1999, '2026-01-29'::date, 497),
+    ('Austin Powers: International Man of Mystery', 'Jay Roach',         'Caleb',  2, 1997, '2026-03-22'::date, 816),
+    ('Sling Blade',                                 'Billy Bob Thornton','Nate',   3, 1996, '2026-06-23'::date, 12498),
+    ('A League of Their Own',                       'Penny Marshall',    'Sanjay', 3, 1992, '2026-08-27'::date, 11287)
+  ) as v(title, director, member, round, year, held_on, tmdb_id)
   join m on m.name = v.member
   returning id, title
 )
@@ -107,4 +106,3 @@ from (values
 ) as r(title, member, rating)
 join new_picks np on np.title = r.title
 join m on m.name = r.member;
-

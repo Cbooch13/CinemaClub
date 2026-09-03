@@ -63,7 +63,8 @@ export default function SignInForm() {
       <button
         type="submit"
         disabled={isPending}
-        className="w-full max-w-sm rounded-[3px] bg-accent px-6 py-3 font-sans text-sm font-extrabold uppercase tracking-[.14em] text-accent-ink transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40"
+        className="w-full max-w-sm rounded-[3px] bg-accent px-6 py-3 font-sans text-sm font-extrabold uppercase 
+        tracking-[.14em] text-accent-ink transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40"
       >
         {isPending ? 'Signing in…' : 'Sign In'}
       </button>
