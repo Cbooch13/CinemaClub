@@ -55,7 +55,7 @@ export const authUser = neonAuth.table('user', {
 export const picks = pgTable('picks', {
     id: uuid('id').primaryKey().defaultRandom(),
     tmdbId: integer('tmdb_id').unique(),
-    title: text('title').notNull(),
+    title: text('title'),
     director: text('director'),
     year: integer('year'),
 

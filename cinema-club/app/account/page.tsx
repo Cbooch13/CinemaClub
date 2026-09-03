@@ -1,6 +1,9 @@
 import { requireSession } from '@/lib/dal';
 import { AccountForm } from '@/components/account-form';
 
+// Server components using auth methods must be rendered dynamically
+export const dynamic = 'force-dynamic';
+
 export default async function AccountPage() {
   const user = await requireSession();
 

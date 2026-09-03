@@ -17,6 +17,7 @@
   --color-hairline: #322e2f;      /* standard divider lines */
   --color-border: #3a3536;        /* stronger border — rings, button outlines */
   --color-hairline-warn: #4a3232; /* warning-tinted border ("on the clock," destructive hover) */
+  --color-hairline-soft: #262324; /* row dividers inside lists — softer than --color-hairline */
 
   /* accent */
   --color-accent: #f87171;       /* primary CTA, active nav state, low ratings (warning) */

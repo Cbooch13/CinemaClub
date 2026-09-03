@@ -1,11 +1,22 @@
+// Data Access Layer - the only place where the database is accessed directly
 import 'server-only';
 import { cache } from 'react';
 import { redirect } from 'next/navigation';
-import { desc, asc, eq } from 'drizzle-orm';
+import { desc, asc, eq, max, count, notInArray,
+        and, isNotNull, lt, isNull, gte, sql} from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core'
 import { auth } from '@/lib/auth/server';
 import { db } from '@/lib/db/client';
 import { picks, authUser, ratings } from '@/lib/db/schema';
+
+// Get today's date as a string in the format YYYY-MM-DD
+function getTodayDateString(): string {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, '0'); // getMonth() is 0-indexed
+  const day = String(today.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
 
 // Gets current authenticated user
 export const getCurrentUser = cache(async () => {
@@ -84,4 +95,157 @@ export const getRatingsMatrix = cache(async (roundNumber: number) => {
   }
 
   return matrix;
+});
+
+// Gets current round number
+export const getCurrentRound = cache(async () => {
+  const user = await getCurrentUser();
+  if (!user) {
+    return -1;
+  }
+  
+  //Gets current round
+  const [{ maxRound }] = await db.select({ maxRound: max(picks.roundNumber) }).from(picks);
+  if (!maxRound) { // If there are no rounds yet, start round 1
+    return 1;
+  }
+
+  const [{ value: membersCount }] = await db.select({ value: count() }).from(authUser);
+  
+  //Checks if the last round is complete by comparing the number of members to the number of watched movies
+  const today = getTodayDateString();
+  const [{ value: watchedCount}] = await db.select({ value: count() }).from(picks)
+    .where(and(eq(picks.roundNumber, maxRound), isNotNull(picks.heldOn), lt(picks.heldOn, today)));
+
+  //If last round is complete, the next round should be maxRound + 1
+  return membersCount == watchedCount ? maxRound + 1 : maxRound;
+});
+
+// Gets all picks from current round 
+export const getCurrentRoundPicks = cache(async () => {
+  const user = await getCurrentUser();
+  if (!user) {
+    return [];
+  }
+  
+  const currentRound = await getCurrentRound();
+
+  return db.select().from(picks).where(eq(picks.roundNumber, currentRound));
+});
+
+// Gets the board for the current round, ordered by the date the picks were held on
+export const getCurrentRoundBoard = cache(async () => {
+  const user = await getCurrentUser();
+  if (!user) {
+    return [];
+  }
+
+  const currentRound = await getCurrentRound();
+
+  const boardDB = await db.select().from(picks)
+    .leftJoin(authUser, eq(picks.chosenBy, authUser.id))
+    .where(eq(picks.roundNumber, currentRound))
+    .orderBy(asc(picks.heldOn));
+
+  let board = [];
+  for (const row of boardDB) {
+    board.push({
+      id: row.picks.id,
+      chosenBy: row.user?.name ?? "Unknown",
+      title: row.picks.title,
+      director: row.picks.director ?? "Unknown",
+      year: row.picks.year ?? "Unknown",
+      heldOn: row.picks.heldOn ?? "No date yet"
+    });
+  }
+
+  return board;
+});
+
+// Gets the members who have not yet made a pick in the current round
+export const getRemainingRoundMembers = cache(async () => {
+  const user = await getCurrentUser();
+  if (!user) {
+    return [];
+  }
+
+  //Gets members of current round who have picked
+  const currentRound = await getCurrentRound();
+  const pickedMembers = await db.select({ id: picks.chosenBy })
+    .from(picks).where(eq(picks.roundNumber, currentRound));
+  const pickedIDs = pickedMembers.map(member => member.id);
+
+  //Gets members of current round who have not picked yet
+  const unpickedMembers = await db.select()
+    .from(authUser)
+    .where(notInArray(authUser.id, pickedIDs))
+  return unpickedMembers;
+});
+
+// Flattens picks + authUser join rows
+function formatNextPick(rows: any[]) {
+  return rows.map(row => ({
+    chosenBy: row.user?.name ?? "Unknown",
+    title: row.picks.title,   
+    director: row.picks.director ?? "Unknown",
+    year: row.picks.year ?? "Unknown",
+    heldOn: row.picks.heldOn ?? "No date yet",
+  }));
+}
+
+// Gets the next pick in the current round
+export const getNextPick = cache(async () => {
+  const user = await getCurrentUser();
+  if (!user) {
+    return [];
+  }
+
+  // Gets the next pick that hasn't chosen a date yet
+  const latestPick = await db.select().from(picks)
+    .leftJoin(authUser, eq(picks.chosenBy, authUser.id))
+    .where(isNull(picks.heldOn))
+    .orderBy(asc(picks.createdAt))
+    .limit(1);
+  if (latestPick.length > 0) {
+    return formatNextPick(latestPick);
+  }
+
+  // Otherwise, gets the next UPCOMING pick that has already chosen a date
+  const today = getTodayDateString();
+  const upcomingPick = await db.select().from(picks)
+    .leftJoin(authUser, eq(picks.chosenBy, authUser.id))
+    .where(gte(picks.heldOn, today))
+    .orderBy(asc(picks.createdAt))
+    .limit(1);
+  if (upcomingPick.length > 0) {
+    return formatNextPick(upcomingPick);
+  }
+
+  return [];
+});
+
+export const getRandomReviews = cache(async () => {
+  const user = await getCurrentUser();
+  if (!user) {
+    return [];
+  }
+
+  // Gets 3 random reviews that have been written
+  const reviewsDB = await db.select().from(ratings)
+    .innerJoin(authUser, eq(ratings.userId, authUser.id))
+    .innerJoin(picks, eq(ratings.pickId, picks.id))
+    .where(isNotNull(ratings.review))
+    .orderBy(sql`RANDOM()`)
+    .limit(3);
+
+  let reviews = [];
+  for (const row of reviewsDB) {
+    reviews.push({
+      ratedBy: row.user.name,
+      review: row.ratings.review,
+      title: row.picks.title,
+      score: row.ratings.score,
+    });
+  }
+  return reviews;
 });
