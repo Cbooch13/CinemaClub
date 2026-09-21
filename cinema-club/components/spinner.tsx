@@ -55,6 +55,7 @@ export default function Wheel({ members }: { members: Member[] }) {
   const [spinning, setSpinning] = useState(false);
   const [winner, setWinner] = useState<string | null>(null);
   const pendingWinner = useRef<string | null>(null);
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   // compute entries to be displayed on wheel based on current mode
   const entries = mode === 'members' ?
@@ -85,10 +86,17 @@ export default function Wheel({ members }: { members: Member[] }) {
     setWinner(null);
     setSpinning(true);
     setRotation(rotation + 360 * extraTurns + rotationDelta);
+
+    // Settle after the spin duration
+    timerRef.current = setTimeout(settle, SPIN_MS);
   }
   
   // Called when the wheel has finished spinning to finalize the winner
   function settle() {
+    if (timerRef.current == null) return;
+
+    clearTimeout(timerRef.current);
+    timerRef.current = null;
     setSpinning(false);
     setWinner(pendingWinner.current);
   }
