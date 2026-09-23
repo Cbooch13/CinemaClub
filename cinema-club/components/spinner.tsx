@@ -340,7 +340,7 @@ function SpinButton({ onClick, n, spinning }:
           font-mono text-[11px] font-bold uppercase 
           tracking-[.16em] text-accent-ink transition-colors 
           hover:bg-accent-hover disabled:cursor-not-allowed 
-          disabled:bg-surface-raised disabled:text-faint"
+          disabled:bg-surface-raised disabled:text-faint z-20"
         >
           {spinning ? 'Spinning…' : 'Spin'}
         </button>
