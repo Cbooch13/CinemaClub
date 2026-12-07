@@ -43,7 +43,7 @@ export default async function HomePage() {
               href="/ratings"
               className="rounded-[3px] border border-border px-[18px] py-3 text-[11px] font-bold uppercase tracking-[.16em] text-bone-dim transition-colors hover:border-faint"
             >
-              All ratings
+              &lt;- All ratings
             </Link>
           </div>
         </div>

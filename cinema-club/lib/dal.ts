@@ -8,15 +8,7 @@ import { alias } from 'drizzle-orm/pg-core'
 import { auth } from '@/lib/auth/server';
 import { db } from '@/lib/db/client';
 import { picks, authUser, ratings } from '@/lib/db/schema';
-
-// Get today's date as a string in the format YYYY-MM-DD
-function getTodayDateString(): string {
-  const today = new Date();
-  const year = today.getFullYear();
-  const month = String(today.getMonth() + 1).padStart(2, '0'); // getMonth() is 0-indexed
-  const day = String(today.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
+import { getDateString } from '@/lib/format';
 
 // Gets current authenticated user
 export const getCurrentUser = cache(async () => {
@@ -74,12 +66,14 @@ export const getRatingsMatrix = cache(async (roundNumber: number) => {
     let entry = matrix.get(row.picks.id);
     if (!entry) {
       entry = {
+        id: row.picks.id,
         chosenBy: row.picker?.name ?? "Unknown",
         roundNumber: row.picks.roundNumber,
         title: row.picks.title,
         director: row.picks.director ?? "Unknown",
         year: row.picks.year ?? "Unknown",
         heldOn: row.picks.heldOn ?? "Unknown",
+        posterPath: row.picks.posterPath,
         ratings: []
       }
       matrix.set(row.picks.id, entry);
@@ -113,7 +107,7 @@ export const getCurrentRound = cache(async () => {
   const [{ value: membersCount }] = await db.select({ value: count() }).from(authUser);
   
   //Checks if the last round is complete by comparing the number of members to the number of watched movies
-  const today = getTodayDateString();
+  const today = getDateString();
   const [{ value: watchedCount}] = await db.select({ value: count() }).from(picks)
     .where(and(eq(picks.roundNumber, maxRound), isNotNull(picks.heldOn), lt(picks.heldOn, today)));
 
@@ -155,7 +149,8 @@ export const getCurrentRoundBoard = cache(async () => {
       title: row.picks.title,
       director: row.picks.director ?? "Unknown",
       year: row.picks.year ?? "Unknown",
-      heldOn: row.picks.heldOn ?? "No date yet"
+      heldOn: row.picks.heldOn ?? "No date yet",
+      posterPath: row.picks.posterPath
     });
   }
 
@@ -190,6 +185,7 @@ function formatNextPick(rows: any[]) {
     director: row.picks.director ?? "Unknown",
     year: row.picks.year ?? "Unknown",
     heldOn: row.picks.heldOn ?? "No date yet",
+    posterPath: row.picks.posterPath
   }));
 }
 
@@ -211,7 +207,7 @@ export const getNextPick = cache(async () => {
   }
 
   // Otherwise, gets the next UPCOMING pick that has already chosen a date
-  const today = getTodayDateString();
+  const today = getDateString();
   const upcomingPick = await db.select().from(picks)
     .leftJoin(authUser, eq(picks.chosenBy, authUser.id))
     .where(gte(picks.heldOn, today))
@@ -248,4 +244,51 @@ export const getRandomReviews = cache(async () => {
     });
   }
   return reviews;
+});
+
+// Gets pick details
+export const getPickById = cache(async (pickId: string) => {
+  const user = await getCurrentUser();
+  if (!user) {
+    return null;
+  }
+
+  const pickDB = await db.select().from(picks)
+    .leftJoin(ratings, eq(picks.id, ratings.pickId))
+    .where(eq(picks.id, pickId))
+    .catch(() => null); // Returns null if the pickId is invalid
+
+
+  //Returns null if no pick is found with the given id
+  if (!pickDB || pickDB.length === 0) {
+    return null;
+  }
+
+  const membersDB = await getMembers();
+
+  //Formats the pick and its ratings into a single object
+  const ratingFormatted = membersDB.map(mem => {
+      const rating = pickDB.find(row => row.ratings?.userId === mem.id);
+      return {
+        id: mem.id,
+        name: mem.name,
+        score: rating?.ratings?.score ?? null,
+        review: rating?.ratings?.review ?? null,
+      };
+  });
+
+  const pickDetails = {
+    id: pickDB[0].picks.id,
+    title: pickDB[0].picks.title,
+    director: pickDB[0].picks.director,
+    year: pickDB[0].picks.year,
+    heldOn: pickDB[0].picks.heldOn,
+    tmdbId: pickDB[0].picks.tmdbId,
+    roundNumber: pickDB[0].picks.roundNumber,
+    ratings: ratingFormatted,
+    posterPath: pickDB[0].picks.posterPath,
+    chosenBy: membersDB.find(mem => mem.id === pickDB[0].picks.chosenBy)?.name ?? "Unknown",
+  };
+
+  return pickDetails;
 });

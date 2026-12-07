@@ -15,7 +15,7 @@ export default function ReviewFeed({ reviews }: { reviews: any[] }) {
                 &ldquo;{review.review}&rdquo;
               </p>
               <div className="mt-[9px] font-mono text-[10px] uppercase tracking-[.1em] text-muted">
-                {review.ratedBy} — {review.title} · {Number(review.score).toFixed(1)}
+                {review.ratedBy} | {review.title} | {Number(review.score).toFixed(1)}
               </div>
             </li>
           ))}

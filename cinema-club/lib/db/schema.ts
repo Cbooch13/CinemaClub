@@ -58,6 +58,7 @@ export const picks = pgTable('picks', {
     title: text('title'),
     director: text('director'),
     year: integer('year'),
+    posterPath: text('poster_path'),
 
     chosenBy: uuid('chosen_by').notNull().references(() => authUser.id),
     heldOn: date('held_on'),

@@ -1,8 +1,5 @@
-const POSTER_PLACEHOLDER = {
-  backgroundColor: 'var(--color-surface)',
-  backgroundImage:
-    'repeating-linear-gradient(115deg, var(--color-surface-raised) 0px, var(--color-surface-raised) 6px, var(--color-surface) 6px, var(--color-surface) 12px)',
-};
+import Link from "next/link"
+import MoviePoster from "./movie-poster"
 
 const BADGE =
   'shrink-0 whitespace-nowrap rounded-[2px] border px-[7px] py-1 font-mono text-[10px] uppercase tracking-[.12em]';
@@ -26,18 +23,19 @@ export default function Board({ board, totalMembers }: { board: any[]; totalMemb
           {board.map((pick, i) => {
             const onTheClock = !pick.title;
             return (
-              <li key={i} className="flex items-center gap-4 border-b border-hairline-soft py-3.5">
+              <li key={i}>
+                <Link href={`/ratings/${pick.id}`} 
+                className="flex items-center gap-4 border-b border-hairline-soft py-3.5 hover:bg-surface px-2"> 
                 <span className="w-[18px] shrink-0 font-mono text-[11px] text-faint">{i + 1}</span>
 
-                {onTheClock ? (
-                  <div className="h-[84px] w-14 shrink-0 rounded-[2px] border border-dashed border-hairline-warn" />
-                ) : (
-                  <div
-                    className="h-[84px] w-14 shrink-0 rounded-[2px] border border-hairline"
-                    style={POSTER_PLACEHOLDER}
-                  />
-                )}
-
+                <MoviePoster
+                  posterPath={pick.posterPath}
+                  title={pick.title}
+                  pending={onTheClock}
+                  size="w154"
+                  className="w-14 rounded-[2px]"
+                />
+                
                 <div className="min-w-0 flex-1">
                   <div className="text-[15px] font-bold tracking-[.02em] text-bone">{pick.chosenBy}</div>
                   <div
@@ -58,6 +56,7 @@ export default function Board({ board, totalMembers }: { board: any[]; totalMemb
                 >
                   {onTheClock ? 'On the clock' : pick.heldOn}
                 </span>
+                </Link>
               </li>
             );
           })}

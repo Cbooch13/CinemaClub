@@ -1,3 +1,5 @@
+import Link from 'next/link'
+import MoviePoster from './movie-poster';
 
 
 export default function RatingsMatrix({ matrix, members }: { matrix: Map<string, any>, members: any[] }) {
@@ -30,27 +32,41 @@ function MatrixHeader({ members }: { members: any[] }) {
 }
 
 function MatrixRow({ pick, members }: { pick: any, members: any[] }) {
+  
   return (
-    <li
-      className="grid items-center gap-3 border-b border-hairline py-3"
-      style={{ gridTemplateColumns: `1fr repeat(${members.length}, 90px)` }}
-    >
-      <div>
-        <div className="font-bold text-bone">
-          {pick.title} <span className="font-normal text-muted">({pick.year})</span>
-        </div>
-        <div className="mt-1 text-sm text-bone-dim">Directed by: {pick.director}</div>
-        <div className="mt-1 text-sm text-bone-dim">Chosen by: <span className="text-accent">{pick.chosenBy}</span></div>
-      </div>
-
-      {members.map((m) => {
-        const rating = pick.ratings.find((r: { ratedBy: string, score: string }) => r.ratedBy === m.name);
-        return (
-          <div key={m.id} className="text-center font-mono text-sm text-bone-dim">
-            {rating ? rating.score : '—'}
+    
+    <li>
+      <Link href={`/ratings/${pick.id}`} 
+      className="grid items-center gap-3 border-b border-hairline py-3 hover:bg-surface"
+      style={{ gridTemplateColumns: `1fr repeat(${members.length}, 90px)` }}>
+        
+        <div className="flex items-center gap-3">
+          <MoviePoster
+            posterPath={pick.posterPath}
+            title={pick.title}
+            pending={!pick.title}
+            size="w92"
+            className="w-10 rounded-[2px]"
+          />
+          <div className="min-w-0">
+            <div className="font-bold text-bone">
+              {pick.title} <span className="font-normal text-muted">({pick.year})</span>
+            </div>
+            <div className="mt-1 text-sm text-bone-dim">Directed by: {pick.director}</div>
+            <div className="mt-1 text-sm text-bone-dim">Chosen by: <span className="text-accent">{pick.chosenBy}</span></div>
           </div>
-        );
-      })}
+        </div>
+        
+
+        {members.map((m) => {
+          const rating = pick.ratings.find((r: { ratedBy: string, score: string }) => r.ratedBy === m.name);
+          return (
+            <div key={m.id} className="text-center font-mono text-sm text-bone-dim">
+              {rating ? rating.score : '—'}
+            </div>
+          );
+        })}
+      </Link>
     </li>
   );
 }

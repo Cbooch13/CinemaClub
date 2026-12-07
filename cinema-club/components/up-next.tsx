@@ -1,8 +1,4 @@
-const POSTER_PLACEHOLDER = {
-  backgroundColor: 'var(--color-surface)',
-  backgroundImage:
-    'repeating-linear-gradient(115deg, var(--color-surface-raised) 0px, var(--color-surface-raised) 10px, var(--color-surface) 10px, var(--color-surface) 20px)',
-};
+import MoviePoster from "./movie-poster";
 
 export default function UpNext({ pick }: { pick: any[] }) {
   const next = pick[0];
@@ -18,14 +14,13 @@ export default function UpNext({ pick }: { pick: any[] }) {
         <p className="text-[13px] text-faint">Nothing pending, time for a spin!</p>
       ) : (
         <div className="flex gap-5">
-          {onTheClock ? (
-            <div className="aspect-[2/3] w-[150px] shrink-0 rounded-[3px] border border-dashed border-hairline-warn" />
-          ) : (
-            <div
-              className="aspect-[2/3] w-[150px] shrink-0 rounded-[3px] border border-hairline"
-              style={POSTER_PLACEHOLDER}
-            />
-          )}
+          <MoviePoster
+            posterPath={next.posterPath}
+            title={next.title}
+            pending={onTheClock}
+            size="w342"
+            className="w-[150px] rounded-[3px]"
+          />
 
           <div className="min-w-0 flex-1">
             <div className="font-mono text-[10px] uppercase tracking-[.14em] text-accent">
