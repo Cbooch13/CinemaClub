@@ -10,12 +10,15 @@ export function scoreClass(n: number) {
   return 'text-accent';
 }
 
-// Get date as a string in the format YYYY-MM-DD
+// Get date as a string in the format YYYY-MM-DD in EST
 export function getDateString(date: Date = new Date()): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0'); // getMonth() is 0-indexed
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+  // const year = date.getFullYear();
+  // const month = String(date.getMonth() + 1).padStart(2, '0'); // getMonth() is 0-indexed
+  // const day = String(date.getDate()).padStart(2, '0');
+  // return `${year}-${month}-${day}`;
+  return new Intl.DateTimeFormat('en-US', { 
+    timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' 
+    }).format(date);
 }
 
 // Describes the heldOn date for a pick, returning a human-readable string
