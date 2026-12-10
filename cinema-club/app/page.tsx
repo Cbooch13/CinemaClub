@@ -3,26 +3,35 @@ import {
   getNextPick,
   getRemainingRoundMembers,
   getRandomReviews,
+  getCurrentUser,
+  getMyPick
 } from '@/lib/dal';
 import Link from 'next/link';
 import Board from '@/components/board';
 import RemainingMembers from '@/components/remaining-members';
 import UpNext from '@/components/up-next';
 import ReviewFeed from '@/components/review-feed';
+import PickBanner from '@/components/pick-banner';
 
 // Server components using auth methods must be rendered dynamically
 export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
-  const [board, upNext, remainingMembers, reviews] = await Promise.all([
+  const [user, board, upNext, remainingMembers, reviews] = await Promise.all([
+    getCurrentUser(),
     getCurrentRoundBoard(),
     getNextPick(),
     getRemainingRoundMembers(),
     getRandomReviews(),
+    getMyPick()
   ]);
+  // Determine if the current user has already picked this round
+  const myPick = await getMyPick();
+  const notPicked = myPick?.title === null || remainingMembers.some((m) => m.id === user?.id);
 
   return (
     <main className="mx-auto w-full max-w-[1180px] px-6 pt-7 pb-20">
+      {notPicked && <PickBanner />}
       <div className="grid grid-cols-1 gap-11 md:grid-cols-2">
         {/* Left column: who picked, who hasn't, and the actions */}
         <div>

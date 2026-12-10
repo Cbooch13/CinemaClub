@@ -4,7 +4,7 @@ import ReviewGrid from './review-grid';
 import MoviePoster from './movie-poster';
 
 //Details screen for an individual pick
-export default function PickDetails({ pick }: { pick: any }) {
+export default function PickDetails({ pick, canEdit = false }: { pick: any; canEdit?: boolean }) {
 
   const title = pick.title ?? 'No film chosen yet';
   const meta = [pick.year, pick.director && `dir. ${pick.director}`].filter(Boolean).join(' · ');
@@ -64,7 +64,10 @@ export default function PickDetails({ pick }: { pick: any }) {
               <Fact label="Picked by">
                 <span className="font-bold text-bone">{pick.chosenBy}</span>
               </Fact>
-              <Fact label="Watched">{describeHeldOn(pick.heldOn)}</Fact>
+              <Fact label="Watched">
+                {describeHeldOn(pick.heldOn)}
+                {canEdit && (<Link href="/pick" className="ml-2 text-accent hover:text-accent-hover">Edit</Link>)}
+              </Fact>
               <Fact label="Spread">
                 {scores.length
                   ? `${formatScore(Math.min(...scores))} - ${formatScore(Math.max(...scores))}`

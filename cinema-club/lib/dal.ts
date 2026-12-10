@@ -3,7 +3,7 @@ import 'server-only';
 import { cache } from 'react';
 import { redirect } from 'next/navigation';
 import { desc, asc, eq, max, count, notInArray,
-        and, isNotNull, lt, isNull, gte, sql} from 'drizzle-orm';
+        and, isNotNull, lt, isNull, gte, sql, or} from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core'
 import { auth } from '@/lib/auth/server';
 import { db } from '@/lib/db/client';
@@ -145,6 +145,7 @@ export const getCurrentRoundBoard = cache(async () => {
   for (const row of boardDB) {
     board.push({
       id: row.picks.id,
+      chosenById: row.picks.chosenBy,
       chosenBy: row.user?.name ?? "Unknown",
       title: row.picks.title,
       director: row.picks.director ?? "Unknown",
@@ -196,25 +197,15 @@ export const getNextPick = cache(async () => {
     return [];
   }
 
-  // Gets the next pick that hasn't chosen a date yet
+  // Gets the next pick that hasn't chosen a date yet or the next pick that has a date in the future
+  const today = getDateString();
   const latestPick = await db.select().from(picks)
     .leftJoin(authUser, eq(picks.chosenBy, authUser.id))
-    .where(isNull(picks.heldOn))
+    .where(or(isNull(picks.heldOn), gte(picks.heldOn, today)))
     .orderBy(asc(picks.createdAt))
     .limit(1);
   if (latestPick.length > 0) {
     return formatNextPick(latestPick);
-  }
-
-  // Otherwise, gets the next UPCOMING pick that has already chosen a date
-  const today = getDateString();
-  const upcomingPick = await db.select().from(picks)
-    .leftJoin(authUser, eq(picks.chosenBy, authUser.id))
-    .where(gte(picks.heldOn, today))
-    .orderBy(asc(picks.createdAt))
-    .limit(1);
-  if (upcomingPick.length > 0) {
-    return formatNextPick(upcomingPick);
   }
 
   return [];
@@ -288,7 +279,63 @@ export const getPickById = cache(async (pickId: string) => {
     ratings: ratingFormatted,
     posterPath: pickDB[0].picks.posterPath,
     chosenBy: membersDB.find(mem => mem.id === pickDB[0].picks.chosenBy)?.name ?? "Unknown",
+    chosenById: pickDB[0].picks.chosenBy,
   };
 
   return pickDetails;
 });
+
+// Gets the current user's pick for the current round, if they have one
+export const getMyPick = cache(async () => {
+  const user = await getCurrentUser();
+  if (!user) {
+    return null;
+  }
+
+  const currentRound = await getCurrentRound();
+  const myPickDB = await db.select().from(picks)
+    .where(and(eq(picks.chosenBy, user.id), eq(picks.roundNumber, currentRound)))
+    .limit(1);
+
+  if (myPickDB.length === 0) {
+    return null;
+  }
+
+  return myPickDB[0];
+});
+
+export async function submitMyPick(movie: {
+  tmdbId: number | null; title: string; year: number | null; director: string | null; posterPath: string | null}, heldOn: string | null) {
+  // Requires an authenticated session, redirects if not logged in
+  const user = await requireSession();
+
+  const currentRound = await getCurrentRound();
+  const pick = await db.insert(picks).values({
+    ...movie,
+    chosenBy: user.id,
+    heldOn: heldOn,
+    roundNumber: currentRound,
+  }).onConflictDoUpdate({
+    target: [picks.chosenBy, picks.roundNumber],
+    set: {...movie, heldOn},
+    setWhere: isNull(picks.title) // Only update if the title is null (the pick hasn't been set yet)
+  })
+  .returning({id: picks.id});
+
+  //Returns the id of the newly inserted pick, or null if the insert failed (e.g. due to a conflict)
+  if (pick.length === 0) {
+    return null;
+  } else {
+    return pick[0].id;
+  }
+
+  }
+
+  export async function setWatchDate(pickId: string, heldOn: string | null) {
+    const user = await requireSession();
+
+    const updated = await db.update(picks)
+      .set({ heldOn: heldOn })
+      .where(and(eq(picks.id, pickId), eq(picks.chosenBy, user.id)))
+  
+  }
