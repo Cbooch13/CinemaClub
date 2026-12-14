@@ -15,8 +15,8 @@ export async function createPick(formData: FormData) {
   if (!movie) redirect('/pick?error=invalid');
 
   //Get the watch date from the form, if provided and submit the pick to the database
-  const heldOn = String(formData.get('heldOn'));
-  const id = await submitMyPick(movie, heldOn.length > 0 ? heldOn : null);
+  const heldOnStr = formData.get('heldOn');
+  const id = await submitMyPick(movie, heldOnStr ? String(heldOnStr) : null);
 
   revalidatePath('/');
   redirect('/');
