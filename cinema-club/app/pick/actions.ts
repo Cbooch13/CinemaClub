@@ -7,8 +7,9 @@ import { getMovie } from '@/lib/tmdb';
 
 // Creates a new pick in the database based on the provided form data
 export async function createPick(formData: FormData) {
+  // Number(null) is 0, so a missing id must be rejected explicitly
   const tmdbId = Number(formData.get('tmdbId'));
-  if (!Number.isInteger(tmdbId)) redirect('/pick?error=invalid');
+  if (!Number.isInteger(tmdbId) || tmdbId <= 0) redirect('/pick?error=invalid');
 
   // Re-fetch from TMDB — never trust title/director/etc. from the form
   const movie = await getMovie(tmdbId);
@@ -26,8 +27,8 @@ export async function createPick(formData: FormData) {
 export async function updateWatchDate(formData: FormData) {
   const pickId = String(formData.get('pickId') ?? '');
 
-  const heldOn = String(formData.get('heldOn'));
-  const ok = await setWatchDate(pickId, heldOn.length > 0 ? heldOn : null);
+  const heldOnStr = formData.get('heldOn');
+  const ok = await setWatchDate(pickId, heldOnStr ? String(heldOnStr) : null);
 
   revalidatePath('/');
   revalidatePath(`/ratings/${pickId}`);
