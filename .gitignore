@@ -30,3 +30,6 @@ Thumbs.db
 
 # → optional misc
 *.swp
+
+# → backup files
+backups/
