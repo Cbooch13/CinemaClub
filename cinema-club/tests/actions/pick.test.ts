@@ -59,6 +59,13 @@ describe('createPick', () => {
     expect(submitMyPick).not.toHaveBeenCalled();
   });
 
+  it('sends you back to /pick when you already have a pick this round', async () => {
+    vi.mocked(submitMyPick).mockResolvedValue(null);
+
+    await expect(createPick(form({ tmdbId: '348' }))).rejects.toThrow('NEXT_REDIRECT:/pick?error=taken');
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
   it('rejects a movie TMDB cannot find', async () => {
     vi.mocked(getMovie).mockResolvedValue(null);
     await expect(createPick(form({ tmdbId: '999' }))).rejects.toThrow('NEXT_REDIRECT:/pick?error=invalid');
@@ -82,5 +89,11 @@ describe('updateWatchDate', () => {
 
     await expect(updateWatchDate(form({ pickId: 'p1' }))).rejects.toThrow();
     expect(setWatchDate).toHaveBeenLastCalledWith('p1', null);
+  });
+
+  it('rejects a missing pick id without touching the database', async () => {
+    await expect(updateWatchDate(form({ heldOn: '2026-12-25' }))).rejects.toThrow('NEXT_REDIRECT:/pick?error=invalid');
+    expect(setWatchDate).not.toHaveBeenCalled();
+    expect(revalidatePath).not.toHaveBeenCalled();
   });
 });

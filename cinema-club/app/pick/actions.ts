@@ -19,6 +19,9 @@ export async function createPick(formData: FormData) {
   const heldOnStr = formData.get('heldOn');
   const id = await submitMyPick(movie, heldOnStr ? String(heldOnStr) : null);
 
+  // submitMyPick returns null when you already have a pick this round
+  if (!id) redirect('/pick?error=taken');
+
   revalidatePath('/');
   redirect('/');
 }
@@ -26,9 +29,11 @@ export async function createPick(formData: FormData) {
 // Updates the watch date for a specific pick in the database
 export async function updateWatchDate(formData: FormData) {
   const pickId = String(formData.get('pickId') ?? '');
+  // An empty id would reach Postgres as an invalid UUID and crash the request
+  if (!pickId) redirect('/pick?error=invalid');
 
   const heldOnStr = formData.get('heldOn');
-  const ok = await setWatchDate(pickId, heldOnStr ? String(heldOnStr) : null);
+  await setWatchDate(pickId, heldOnStr ? String(heldOnStr) : null);
 
   revalidatePath('/');
   revalidatePath(`/ratings/${pickId}`);
