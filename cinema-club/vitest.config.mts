@@ -14,7 +14,25 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
-    include: ['tests/**/*.test.ts'],
+    projects: [
+      {
+        // Fast, offline tests: everything except the database suite
+        extends: true,
+        test: { name: 'unit', include: ['tests/lib/**/*.test.ts', 'tests/actions/**/*.test.ts'] },
+      },
+      {
+        // lib/dal.ts against the Neon test branch (see .env.test.example)
+        extends: true,
+        test: {
+          name: 'db',
+          include: ['tests/db/**/*.test.ts'],
+          setupFiles: ['tests/db/setup.ts'],
+          fileParallelism: false, // every file shares one database
+          testTimeout: 30_000, // the first query may have to wake a suspended compute
+          hookTimeout: 30_000,
+        },
+      },
+    ],
     coverage: {
       provider: 'v8',
       include: ['lib/**', 'app/**/actions.ts', 'components/**'],
