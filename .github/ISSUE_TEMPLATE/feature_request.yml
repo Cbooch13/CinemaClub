@@ -1,0 +1,48 @@
+name: Feature request
+description: Propose a new feature or change to an existing one
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / motivation
+      description: What's missing or annoying? Who hits it?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What should happen. Mockup links welcome.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Home
+        - Wheel / spinner
+        - Picks / rounds
+        - Reviews / ratings
+        - Auth / account
+        - About / landing
+        - Database / schema
+        - Other
+    validations:
+      required: true
+  - type: checkboxes
+    id: schema
+    attributes:
+      label: Impact
+      options:
+        - label: Requires a schema change / migration
+        - label: Requires new server actions or DAL functions
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      placeholder: |
+        - [ ] User can ...
+        - [ ] Tests cover ...

@@ -1,0 +1,36 @@
+name: Chore / tech debt
+description: Infra, CI, testing, refactors, dependency updates
+title: "[Chore]: "
+labels: ["chore"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Type
+      options:
+        - CI / CD
+        - Testing
+        - Refactor
+        - Dependencies
+        - Deployment / hosting
+        - Database / migrations
+        - Containerization
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What and why
+      description: What needs doing and what it unblocks or prevents.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      placeholder: |
+        - [ ] GitHub Actions runs vitest on every PR
+        - [ ] Coverage report uploaded
+    validations:
+      required: true
