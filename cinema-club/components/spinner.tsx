@@ -2,22 +2,24 @@
 
 import { useRef, useState } from 'react';
 
-// Represents a club member
-type Member = { id: string; name: string };
+import type { MemberSummary } from '@/lib/dal-types';
 // Determines if wheel names are from club members or custom input
-type Mode = 'members' | 'custom';
+//type Mode = 'members' | 'custom';
 
 import {
   CX, CY, R, AXIS_R, BORDER_WIDTH, SPIN_MS,
   slicePath, sliceAngle, colorFor, computeSpin,
 } from '@/lib/wheel';
 
-export default function Wheel({ members }: { members: Member[] }) {
+export default function Wheel({ members }: { members: MemberSummary[] }) {
   //Sets default mode to club members on wheel entrance TODO: switch default
-  const [mode, setMode] = useState<'members' | 'custom'>('custom');
+  //const [mode, setMode] = useState<'members' | 'custom'>('custom');
+  const mode = 'custom'; // TODO: switch default to 'members' when club names is implemented
   //Sets default selected members to all members on wheel entrance
-  const [selected, setSelected] = useState<string[]>(() => members.map((m) => m.id));
+  //const [selected, setSelected] = useState<string[]>(() => members.map((m) => m.id));
   const [customText, setCustomText] = useState('');
+  //TODO: remove console.log when done testing, here to prevent unused var warning
+  console.log('members:', members);
 
   const [rotation, setRotation] = useState(0);
   const [spinning, setSpinning] = useState(false);
@@ -26,9 +28,10 @@ export default function Wheel({ members }: { members: Member[] }) {
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   // compute entries to be displayed on wheel based on current mode
-  const entries = mode === 'members' ?
-  members.filter((m) => selected.includes(m.id)).map((m) => m.name) :
-    customText.split('\n').map((s) => s.trim()).filter(Boolean);
+  // const entries = mode === 'members' ?
+  // members.filter((m) => selected.includes(m.id)).map((m) => m.name) :
+  //   customText.split('\n').map((s) => s.trim()).filter(Boolean);
+  const entries = customText.split('\n').map((s) => s.trim()).filter(Boolean);
   
 
  // Compute # of entries and angle of each slice 
