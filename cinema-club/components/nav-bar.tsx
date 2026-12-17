@@ -22,7 +22,7 @@ export function NavBar() {
             <div className="mx-auto flex items-center justify-between px-6 py-2">
                 {/* Home button / icon */}
                 <Link href="/" className="shrink-0">
-                    <Image src="/favicon.ico" alt="Home" className="h-12 w-12" />
+                    <Image src="/favicon.ico" alt="Home" width={48} height={48} className="h-12 w-12" />
                 </Link>
 
                 {/* Rest of the nav buttons */}
