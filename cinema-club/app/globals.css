@@ -10,6 +10,7 @@
   /* text */
   --color-bone: #f2eeec;      /* primary text, headings, high ratings (>= 8.5) */
   --color-bone-dim: #cdc3bf;  /* secondary text, mid-high ratings (>= 6.5) */
+  --color-subtle: #a59a96;    /* small supporting text that must stay readable (passes 4.5:1 on ground) */
   --color-muted: #8b807c;     /* meta labels, uppercase mono tags */
   --color-faint: #6f6461;     /* least-prominent text, placeholders */
 
