@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setUser } from './auth-mock';
-import { resetDb, makeUser, makePick, makeRating, readPick } from './helpers';
+import { resetDb, makeUser, makePick, makeRating, readPick, readRating } from './helpers';
 
 vi.mock('@/lib/auth/server', () => import('./auth-mock').then((m) => m.authMock));
 // The real redirect() throws to stop execution; mimic that so the URL can be asserted
@@ -251,12 +251,12 @@ describe('ratings', () => {
 
     expect(details).toMatchObject({ title: 'Alien', chosenBy: 'Tyler', chosenById: tyler.id, roundNumber: 1 });
     expect(details!.ratings).toEqual(expect.arrayContaining([
-      { id: tyler.id, name: 'Tyler', score: '8.50', review: 'Great' },
-      { id: sanjay.id, name: 'Sanjay', score: '6.00', review: null },
+      { id: tyler.id, name: 'Tyler', score: '8.50', review: 'Great', updatedAt: expect.any(Date) },
+      { id: sanjay.id, name: 'Sanjay', score: '6.00', review: null, updatedAt: expect.any(Date) },
     ]));
 
     const unrated = await dal.getPickById(heat.id);
-    expect(unrated!.ratings.every((r) => r.score === null && r.review === null)).toBe(true);
+    expect(unrated!.ratings.every((r) => r.score === null && r.review === null && r.updatedAt === null)).toBe(true);
   });
 
   it('getPickById returns null for unknown or malformed ids', async () => {
@@ -274,6 +274,75 @@ describe('ratings', () => {
 
     expect(reviews).toHaveLength(3);
     expect(reviews.every((r) => typeof r.review === 'string' && r.review.length > 0)).toBe(true);
+  });
+});
+
+describe('submitMyRating', () => {
+  let tyler: User;
+  let alien: { id: string };
+  beforeEach(async () => {
+    tyler = await makeUser('Tyler');
+    setUser(tyler);
+    alien = await makePick({ chosenBy: tyler.id, roundNumber: 1, title: 'Alien', heldOn: PAST });
+  });
+
+  it('saves a first rating', async () => {
+    expect(await dal.submitMyRating(alien.id, '7.50', 'Tense')).toBe(true);
+    expect(await readRating(alien.id, tyler.id)).toMatchObject({ score: '7.50', review: 'Tense' });
+  });
+
+  it('updates the same rating when the score or review changes', async () => {
+    await dal.submitMyRating(alien.id, '7.50', 'Tense');
+
+    const editedAt = new Date('2026-06-16T12:00:00Z');
+    vi.setSystemTime(editedAt);
+    try {
+      await dal.submitMyRating(alien.id, '9.00', 'Even better the second time');
+    } finally {
+      vi.setSystemTime(new Date(`${TODAY}T16:00:00Z`));
+    }
+
+    expect(await readRating(alien.id, tyler.id)).toMatchObject({
+      score: '9.00', review: 'Even better the second time', updatedAt: editedAt,
+    });
+  });
+
+  it('leaves updatedAt alone when nothing changed', async () => {
+    await dal.submitMyRating(alien.id, '7.50', 'Tense');
+    const before = (await readRating(alien.id, tyler.id)).updatedAt;
+
+    vi.setSystemTime(new Date('2026-06-16T12:00:00Z'));
+    try {
+      await dal.submitMyRating(alien.id, '7.50', 'Tense');
+    } finally {
+      vi.setSystemTime(new Date(`${TODAY}T16:00:00Z`));
+    }
+
+    expect((await readRating(alien.id, tyler.id)).updatedAt).toEqual(before);
+  });
+
+  it('treats clearing the review as a change', async () => {
+    await dal.submitMyRating(alien.id, '7.50', 'Tense');
+    await dal.submitMyRating(alien.id, '7.50', null);
+    expect((await readRating(alien.id, tyler.id)).review).toBeNull();
+  });
+
+  it('returns false and saves nothing for unknown or malformed pick ids', async () => {
+    expect(await dal.submitMyRating(crypto.randomUUID(), '7.50', null)).toBe(false);
+    expect(await dal.submitMyRating('not-a-uuid', '7.50', null)).toBe(false);
+    expect(await dal.getRatingsMatrix(0)).toSatisfy((m: Map<string, { ratings: unknown[] }>) =>
+      [...m.values()].every((p) => p.ratings.length === 0));
+  });
+
+  // The action validates first; this checks the database's own 0–10 rule backs it up
+  it('is rejected by the database for scores outside 0–10', async () => {
+    await expect(dal.submitMyRating(alien.id, '10.50', null)).rejects.toThrow();
+    await expect(dal.submitMyRating(alien.id, '-1.00', null)).rejects.toThrow();
+  });
+
+  it('redirects to sign-in when signed out', async () => {
+    setUser(null);
+    await expect(dal.submitMyRating(alien.id, '7.50', null)).rejects.toThrow('NEXT_REDIRECT:/auth/sign-in');
   });
 });
 

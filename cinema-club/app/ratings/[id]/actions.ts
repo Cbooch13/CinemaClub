@@ -36,7 +36,9 @@ export async function submitRating(_prevState: unknown, formData: FormData) {
         };
     }
     
-    // Revalidate the ratings page for the specific pick
+    // Revalidate the ratings pages for the specific pick
+    revalidatePath('/');
+    revalidatePath(`/ratings`);
     revalidatePath(`/ratings/${pickId}`);
     return {
         success: true,

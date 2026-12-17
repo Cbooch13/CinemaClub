@@ -4,7 +4,6 @@ import PickDetails from "@/components/pick-details";
 
 export default async function PickPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
-    console.log("ID: " + id)
     const pick = await getPickById(id);
     const user = await getCurrentUser();
     // Determine if the current user can edit the pick (i.e., if they are the one who chose it)

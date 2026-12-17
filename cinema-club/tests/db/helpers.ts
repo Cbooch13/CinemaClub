@@ -64,3 +64,10 @@ export async function readPick(pickId: string) {
   const [row] = await db.select().from(picks).where(sql`${picks.id} = ${pickId}`);
   return row;
 }
+
+// Reads a rating straight from the database, bypassing the DAL
+export async function readRating(pickId: string, userId: string) {
+  const [row] = await db.select().from(ratings)
+    .where(sql`${ratings.pickId} = ${pickId} AND ${ratings.userId} = ${userId}`);
+  return row;
+}
