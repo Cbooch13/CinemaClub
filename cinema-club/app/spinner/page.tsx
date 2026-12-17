@@ -13,7 +13,7 @@ export default async function SpinnerPage() {
           The Spinner
         </h1>
         <p className="mt-2.5 text-[13px] text-muted">
-          Decides who's up.
+          Decides who&apos;s up.
         </p>
       </div>
 

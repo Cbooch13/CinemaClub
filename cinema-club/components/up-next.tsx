@@ -1,6 +1,7 @@
 import MoviePoster from "./movie-poster";
+import type { NextPick } from "@/lib/dal-types";
 
-export default function UpNext({ pick }: { pick: any[] }) {
+export default function UpNext({ pick }: { pick: NextPick[] }) {
   const next = pick[0];
   const onTheClock = next && !next.title;
 

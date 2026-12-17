@@ -3,19 +3,20 @@ import { describeHeldOn, formatScore, scoreClass } from '@/lib/format';
 import ReviewGrid from './review-grid';
 import MoviePoster from './movie-poster';
 import RatingForm from './rating-form';
+import type { PickDetails as PickDetailsData, MemberRating } from '@/lib/dal-types';
 
 //Details screen for an individual pick
 export default function PickDetails({ pick, canEdit = false, userId } : 
-  { pick: any; canEdit?: boolean; userId?: string }) {
+  { pick: PickDetailsData; canEdit?: boolean; userId?: string }) {
 
   const title = pick.title ?? 'No film chosen yet';
   const meta = [pick.year, pick.director && `dir. ${pick.director}`].filter(Boolean).join(' · ');
-  const myRating = pick.ratings.find((r: any) => r.id === userId);
+  const myRating = pick.ratings.find((r: MemberRating) => r.id === userId);
 
   // Scores are strings from numeric, and null for members who haven't rated
   const scores = pick.ratings
-    .filter((r: any) => r.score !== null)
-    .map((r: any) => Number(r.score));
+    .filter((r: MemberRating) => r.score !== null)
+    .map((r: MemberRating) => Number(r.score));
 
   const average = scores.length
     ? scores.reduce((sum: number, s: number) => sum + s, 0) / scores.length

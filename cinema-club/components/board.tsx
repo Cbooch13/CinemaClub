@@ -1,10 +1,11 @@
 import Link from "next/link"
 import MoviePoster from "./movie-poster"
+import type { BoardEntry } from "@/lib/dal-types"
 
 const BADGE =
   'shrink-0 whitespace-nowrap rounded-[2px] border px-[7px] py-1 font-mono text-[10px] uppercase tracking-[.12em]';
 
-export default function Board({ board, totalMembers }: { board: any[]; totalMembers: number }) {
+export default function Board({ board, totalMembers }: { board: BoardEntry[]; totalMembers: number }) {
   const pickedCount = board.filter((pick) => pick.title).length;
 
   return (

@@ -1,6 +1,6 @@
 import {
     pgTable, uuid, text, integer, numeric, date, timestamp,
-    primaryKey, unique, index, check, boolean, pgSchema
+    primaryKey, unique, check, pgSchema
 } from 'drizzle-orm/pg-core'
 import { sql } from 'drizzle-orm'
 

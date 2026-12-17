@@ -4,7 +4,7 @@ export default function PickBanner() {
   return (
     <div className="mb-11 flex flex-wrap items-center gap-5 border border-hairline-warn px-6 py-5">
       <div className="min-w-0 flex-1">
-        <div className="mt-1.5 text-[22px] font-extrabold tracking-[-.01em] text-bone">You haven't picked yet this round</div>
+        <div className="mt-1.5 text-[22px] font-extrabold tracking-[-.01em] text-bone">You haven&apos;t picked yet this round</div>
         <div className="mt-1 text-[13px] text-score-mid">Search for a movie and submit it to the board.</div>
       </div>
       <Link

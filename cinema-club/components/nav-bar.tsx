@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation';
 import { UserCircleIcon } from '@heroicons/react/24/outline';
+import Image from 'next/image';
 
 const NAV_ITEMS = [
     { href: '/about', label: 'About' },
@@ -21,7 +22,7 @@ export function NavBar() {
             <div className="mx-auto flex items-center justify-between px-6 py-2">
                 {/* Home button / icon */}
                 <Link href="/" className="shrink-0">
-                    <img src='/favicon.ico' alt="Home" className="h-12 w-12" />
+                    <Image src="/favicon.ico" alt="Home" className="h-12 w-12" />
                 </Link>
 
                 {/* Rest of the nav buttons */}

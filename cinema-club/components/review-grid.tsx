@@ -1,16 +1,9 @@
 import { formatScore, getDateString, scoreClass } from '@/lib/format';
-
-type Rating = {
-  id: string;
-  name: string;
-  score: string | null;
-  review: string | null;
-  updatedAt: Date | null;
-};
+import type { MemberRating } from '@/lib/dal-types';
 
 
 //Review grid component to display reviews for a pick
-export default function ReviewGrid({ ratings }: { ratings: Rating[] }) {
+export default function ReviewGrid({ ratings }: { ratings: MemberRating[] }) {
   return (
     <ul className="mt-12 grid grid-cols-[repeat(auto-fit,minmax(210px,1fr))] gap-px border border-surface-raised bg-surface-raised">
       {ratings.map((rating) => (
@@ -20,7 +13,7 @@ export default function ReviewGrid({ ratings }: { ratings: Rating[] }) {
   );
 }
 
-function ReviewCard({ rating }: { rating: Rating }) {
+function ReviewCard({ rating }: { rating: MemberRating }) {
   const hasRated = rating.score !== null;
   const score = hasRated ? Number(rating.score) : null;
   const review = rating.review ? rating.review : "Someone didn't leave a review smh."

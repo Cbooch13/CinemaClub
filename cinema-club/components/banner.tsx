@@ -11,7 +11,6 @@ const TRAILER_FULL_URL = process.env.NEXT_PUBLIC_TRAILER_FULL_URL
 
 
 export function Banner() {
-  const fullVideoRef = useRef<HTMLVideoElement>(null)
   const [playingTrailer, setPlayingTrailer] = useState(false)
 
   //Handles closing trailer and pauses video

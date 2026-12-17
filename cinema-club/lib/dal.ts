@@ -10,6 +10,10 @@ import { auth } from '@/lib/auth/server';
 import { db } from '@/lib/db/client';
 import { picks, authUser, ratings } from '@/lib/db/schema';
 import { getDateString } from '@/lib/format';
+import type {
+  Member, PickRow, PickMovieInput, BoardEntry, NextPick,
+  MatrixEntry, RatingsMatrix, ReviewSnippet, PickDetails, MemberRating,
+} from '@/lib/dal-types';
 
 // Gets current authenticated user
 export const getCurrentUser = cache(async () => {
@@ -25,7 +29,7 @@ export const requireSession = cache(async () => {
 });
 
 // Gets all picks from the database
-export const getPicks = cache(async () => {
+export const getPicks = cache(async (): Promise<PickRow[]> => {
   const user = await getCurrentUser();
   if (!user) {
     return [];
@@ -34,7 +38,7 @@ export const getPicks = cache(async () => {
 });
 
 // Gets all members from the database, ordered by name
-export const getMembers = cache(async () => {
+export const getMembers = cache(async (): Promise<Member[]> => {
   const user = await getCurrentUser();
   if (!user) {
     return [];
@@ -43,7 +47,7 @@ export const getMembers = cache(async () => {
 });
 
 // Gets all pick and ratings matrix for a specific round (round 0 means all rounds)
-export const getRatingsMatrix = cache(async (roundNumber: number) => {
+export const getRatingsMatrix = cache(async (roundNumber: number): Promise<RatingsMatrix> => {
   const user = await getCurrentUser();
   if (!user) {
     return new Map();
@@ -62,7 +66,7 @@ export const getRatingsMatrix = cache(async (roundNumber: number) => {
   }
 
   // Build the ratings matrix
-  let matrix = new Map<string, any>();
+  const matrix: RatingsMatrix = new Map<string, MatrixEntry>();
   for (const row of table) {
     let entry = matrix.get(row.picks.id);
     if (!entry) {
@@ -93,7 +97,7 @@ export const getRatingsMatrix = cache(async (roundNumber: number) => {
 });
 
 // Gets current round number
-export const getCurrentRound = cache(async () => {
+export const getCurrentRound = cache(async (): Promise<number> => {
   const user = await getCurrentUser();
   if (!user) {
     return -1;
@@ -117,7 +121,7 @@ export const getCurrentRound = cache(async () => {
 });
 
 // Gets all picks from current round 
-export const getCurrentRoundPicks = cache(async () => {
+export const getCurrentRoundPicks = cache(async (): Promise<PickRow[]> => {
   const user = await getCurrentUser();
   if (!user) {
     return [];
@@ -129,7 +133,7 @@ export const getCurrentRoundPicks = cache(async () => {
 });
 
 // Gets the board for the current round, ordered by the date the picks were held on
-export const getCurrentRoundBoard = cache(async () => {
+export const getCurrentRoundBoard = cache(async (): Promise<BoardEntry[]> => {
   const user = await getCurrentUser();
   if (!user) {
     return [];
@@ -142,7 +146,7 @@ export const getCurrentRoundBoard = cache(async () => {
     .where(eq(picks.roundNumber, currentRound))
     .orderBy(asc(picks.heldOn));
 
-  let board = [];
+  const board: BoardEntry[] = [];
   for (const row of boardDB) {
     board.push({
       id: row.picks.id,
@@ -160,7 +164,7 @@ export const getCurrentRoundBoard = cache(async () => {
 });
 
 // Gets the members who have not yet made a pick in the current round
-export const getRemainingRoundMembers = cache(async () => {
+export const getRemainingRoundMembers = cache(async (): Promise<Member[]> => {
   const user = await getCurrentUser();
   if (!user) {
     return [];
@@ -180,7 +184,7 @@ export const getRemainingRoundMembers = cache(async () => {
 });
 
 // Flattens picks + authUser join rows
-function formatNextPick(rows: any[]) {
+function formatNextPick(rows: { picks: PickRow; user: Member | null }[]): NextPick[] {
   return rows.map(row => ({
     chosenBy: row.user?.name ?? "Unknown",
     title: row.picks.title,   
@@ -192,7 +196,7 @@ function formatNextPick(rows: any[]) {
 }
 
 // Gets the next pick in the current round
-export const getNextPick = cache(async () => {
+export const getNextPick = cache(async (): Promise<NextPick[]> => {
   const user = await getCurrentUser();
   if (!user) {
     return [];
@@ -212,7 +216,7 @@ export const getNextPick = cache(async () => {
   return [];
 });
 
-export const getRandomReviews = cache(async () => {
+export const getRandomReviews = cache(async (): Promise<ReviewSnippet[]> => {
   const user = await getCurrentUser();
   if (!user) {
     return [];
@@ -226,7 +230,7 @@ export const getRandomReviews = cache(async () => {
     .orderBy(sql`RANDOM()`)
     .limit(3);
 
-  let reviews = [];
+  const reviews: ReviewSnippet[] = [];
   for (const row of reviewsDB) {
     reviews.push({
       ratedBy: row.user.name,
@@ -239,7 +243,7 @@ export const getRandomReviews = cache(async () => {
 });
 
 // Gets pick details
-export const getPickById = cache(async (pickId: string) => {
+export const getPickById = cache(async (pickId: string): Promise<PickDetails | null> => {
   const user = await getCurrentUser();
   if (!user) {
     return null;
@@ -259,7 +263,7 @@ export const getPickById = cache(async (pickId: string) => {
   const membersDB = await getMembers();
 
   //Formats the pick and its ratings into a single object
-  const ratingFormatted = membersDB.map(mem => {
+  const ratingFormatted: MemberRating[] = membersDB.map(mem => {
       const rating = pickDB.find(row => row.ratings?.userId === mem.id);
       return {
         id: mem.id,
@@ -270,7 +274,7 @@ export const getPickById = cache(async (pickId: string) => {
       };
   });
 
-  const pickDetails = {
+  const pickDetails: PickDetails = {
     id: pickDB[0].picks.id,
     title: pickDB[0].picks.title,
     director: pickDB[0].picks.director,
@@ -288,7 +292,7 @@ export const getPickById = cache(async (pickId: string) => {
 });
 
 // Gets the current user's pick for the current round, if they have one
-export const getMyPick = cache(async () => {
+export const getMyPick = cache(async (): Promise<PickRow | null> => {
   const user = await getCurrentUser();
   if (!user) {
     return null;
@@ -306,8 +310,7 @@ export const getMyPick = cache(async () => {
   return myPickDB[0];
 });
 
-export async function submitMyPick(movie: {
-  tmdbId: number | null; title: string; year: number | null; director: string | null; posterPath: string | null}, heldOn: string | null) {
+export async function submitMyPick(movie: PickMovieInput, heldOn: string | null): Promise<string | null> {
   // Requires an authenticated session, redirects if not logged in
   const user = await requireSession();
 
@@ -336,7 +339,7 @@ export async function submitMyPick(movie: {
   export async function setWatchDate(pickId: string, heldOn: string | null) {
     const user = await requireSession();
 
-    const updated = await db.update(picks)
+    await db.update(picks)
       .set({ heldOn: heldOn })
       .where(and(eq(picks.id, pickId), eq(picks.chosenBy, user.id)))
   

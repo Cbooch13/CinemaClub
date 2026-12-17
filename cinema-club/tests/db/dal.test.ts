@@ -235,11 +235,11 @@ describe('ratings', () => {
 
     expect(matrix.size).toBe(2);
     expect(matrix.get(alien.id)).toMatchObject({ title: 'Alien', chosenBy: 'Tyler', roundNumber: 1 });
-    expect(matrix.get(alien.id).ratings).toEqual(expect.arrayContaining([
+    expect(matrix.get(alien.id)!.ratings).toEqual(expect.arrayContaining([
       { ratedBy: 'Tyler', score: '8.50' },
       { ratedBy: 'Sanjay', score: '6.00' },
     ]));
-    expect(matrix.get(heat.id).ratings).toEqual([]);
+    expect(matrix.get(heat.id)!.ratings).toEqual([]);
   });
 
   it('getRatingsMatrix(n) filters to one round', async () => {

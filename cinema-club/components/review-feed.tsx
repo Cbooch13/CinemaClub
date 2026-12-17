@@ -1,4 +1,6 @@
-export default function ReviewFeed({ reviews }: { reviews: any[] }) {
+import type { ReviewSnippet } from '@/lib/dal-types';
+
+export default function ReviewFeed({ reviews }: { reviews: ReviewSnippet[] }) {
   return (
     <div>
       <div className="mb-5 border-b border-hairline pb-2.5">

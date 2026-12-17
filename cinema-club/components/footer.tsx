@@ -1,5 +1,6 @@
 import { CodeBracketIcon } from '@heroicons/react/24/outline';
 import type { ReactNode } from 'react';
+import Image from 'next/image';
 
 // Heroicons has no brand logos, so GitHub and LinkedIn marks are inlined.
 function GitHubIcon({ className }: { className?: string }) {
@@ -62,7 +63,7 @@ export function Footer() {
                     Logo must be an unmodified approved asset and less prominent than our own mark. */}
                 <div className="flex w-full items-center gap-3 border-t border-hairline-soft pt-3 lg:w-auto lg:border-0 lg:pt-0">
                     <a href="https://www.themoviedb.org" {...EXTERNAL} className="shrink-0">
-                        <img src="/tmdb-logo.svg" alt="TMDB (The Movie Database)" className="h-2.5 w-auto" />
+                        <Image src="/tmdb-logo.svg" alt="TMDB (The Movie Database)" className="h-2.5 w-auto" />
                     </a>
                     <p className="text-xs font-medium leading-snug text-subtle">
                         This product uses the TMDB API but is not endorsed or certified by TMDB.

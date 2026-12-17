@@ -1,9 +1,10 @@
 import Link from 'next/link'
 import MoviePoster from './movie-poster';
+import type { Member, MatrixEntry, MatrixRating, RatingsMatrix as Matrix } from '@/lib/dal-types';
 
 
-export default function RatingsMatrix({ matrix, members }: { matrix: Map<string, any>, members: any[] }) {
-  let rows = [];
+export default function RatingsMatrix({ matrix, members }: { matrix: Matrix, members: Member[] }) {
+  const rows = [];
   for (const [key, pick] of matrix.entries()) {
     rows.push(<MatrixRow key={key} pick={pick} members={members} />);
   }
@@ -17,7 +18,7 @@ export default function RatingsMatrix({ matrix, members }: { matrix: Map<string,
   );
 }
 
-function MatrixHeader({ members }: { members: any[] }) {
+function MatrixHeader({ members }: { members: Member[] }) {
   return (
     <div
       className="grid gap-3 border-b border-hairline pb-2 font-mono text-[10px] uppercase tracking-[.12em] text-faint"
@@ -31,7 +32,7 @@ function MatrixHeader({ members }: { members: any[] }) {
   );
 }
 
-function MatrixRow({ pick, members }: { pick: any, members: any[] }) {
+function MatrixRow({ pick, members }: { pick: MatrixEntry, members: Member[] }) {
   
   return (
     
@@ -59,7 +60,7 @@ function MatrixRow({ pick, members }: { pick: any, members: any[] }) {
         
 
         {members.map((m) => {
-          const rating = pick.ratings.find((r: { ratedBy: string, score: string }) => r.ratedBy === m.name);
+          const rating = pick.ratings.find((r: MatrixRating) => r.ratedBy === m.name);
           return (
             <div key={m.id} className="text-center font-mono text-sm text-bone-dim">
               {rating ? rating.score : '—'}

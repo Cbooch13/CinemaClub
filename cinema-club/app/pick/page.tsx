@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { requireSession, getMyPick } from '@/lib/dal';
+import { getMyPick } from '@/lib/dal';
+import type { PickRow } from '@/lib/dal-types';
 import { searchMovies, getMovie } from '@/lib/tmdb';
 import { createPick, updateWatchDate } from './actions';
 import MoviePoster from '@/components/movie-poster';
@@ -105,7 +106,7 @@ async function Confirm({ tmdbId }: { tmdbId: number }) {
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <button className={PRIMARY}>Lock it in</button>
-            <span className={LABEL}>The film can't be changed after this</span>
+            <span className={LABEL}>The film can&apos;t be changed after this</span>
           </div>
         </form>
       </div>
@@ -115,9 +116,7 @@ async function Confirm({ tmdbId }: { tmdbId: number }) {
 
 // ─── Your pick (date editable until the first rating) ─────────────
 
-type MyPick = NonNullable<Awaited<ReturnType<typeof getMyPick>>>;
-
-function YourPick({ pick }: { pick: MyPick }) {
+function YourPick({ pick }: { pick: PickRow }) {
   return (
     <div className="flex flex-wrap gap-8">
       <MoviePoster posterPath={pick.posterPath} title={pick.title} size="w342" className="w-[200px] rounded-[3px]" />
