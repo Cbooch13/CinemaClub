@@ -16,6 +16,6 @@ export default async function PickPage({ params }: { params: Promise<{ id: strin
     }
 
     return <main>
-        <PickDetails pick={pick} canEdit={canEdit} />     
+        <PickDetails pick={pick} canEdit={canEdit} userId={user?.id} />     
         </main>;
 }

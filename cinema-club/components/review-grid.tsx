@@ -1,10 +1,11 @@
-import { formatScore, scoreClass } from '@/lib/format';
+import { formatScore, getDateString, scoreClass } from '@/lib/format';
 
 type Rating = {
   id: string;
   name: string;
   score: string | null;
-  review: string;
+  review: string | null;
+  updatedAt: Date | null;
 };
 
 
@@ -38,6 +39,11 @@ function ReviewCard({ rating }: { rating: Rating }) {
       <p className={`flex-1 whitespace-pre-line text-[13px] leading-[1.6] text-pretty ${hasRated ? 'text-bone-dim' : 'text-faint'}`}>
         {review}
       </p>
+      {rating.updatedAt && (
+        <span className="font-mono text-[10px] uppercase tracking-[.12em] text-faint">
+          Updated {getDateString(rating.updatedAt)}
+        </span>
+      )}
     </li>
   );
 }

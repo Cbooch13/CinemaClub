@@ -3,7 +3,8 @@ import 'server-only';
 import { cache } from 'react';
 import { redirect } from 'next/navigation';
 import { desc, asc, eq, max, count, notInArray,
-        and, isNotNull, lt, isNull, gte, sql, or} from 'drizzle-orm';
+        and, isNotNull, lt, isNull, gte, sql, or,
+        ne} from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core'
 import { auth } from '@/lib/auth/server';
 import { db } from '@/lib/db/client';
@@ -265,6 +266,7 @@ export const getPickById = cache(async (pickId: string) => {
         name: mem.name,
         score: rating?.ratings?.score ?? null,
         review: rating?.ratings?.review ?? null,
+        updatedAt: rating?.ratings?.updatedAt ?? null
       };
   });
 
@@ -339,3 +341,29 @@ export async function submitMyPick(movie: {
       .where(and(eq(picks.id, pickId), eq(picks.chosenBy, user.id)))
   
   }
+
+  // Submits a rating for a pick, or updates it if the user has already rated it, returns
+  // false if the pick doesn't exist, otherwise returns true
+  export async function submitMyRating(pickId: string, score: string, review: string | null) {
+    const user = await requireSession();
+
+    const pick = await db.select().from(picks)
+    .where(eq(picks.id, pickId)).limit(1)
+    .catch(() => []); // Returns empty if the pickId is invalid
+  
+    if (pick.length === 0) {
+      return false; // Pick not found
+    }
+    await db.insert(ratings)
+      .values({ pickId, userId: user.id, score, review })
+      .onConflictDoUpdate({
+        target: [ratings.pickId, ratings.userId],
+        set: { score, review, updatedAt: new Date() },
+        // Only update if the score or review has changed
+        setWhere: or(
+          ne(ratings.score, score), 
+          sql`${ratings.review} IS DISTINCT FROM ${review}`)
+        });
+
+    return true;
+    }

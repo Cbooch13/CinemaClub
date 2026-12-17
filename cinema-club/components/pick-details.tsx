@@ -2,12 +2,15 @@ import Link from 'next/link';
 import { describeHeldOn, formatScore, scoreClass } from '@/lib/format';
 import ReviewGrid from './review-grid';
 import MoviePoster from './movie-poster';
+import RatingForm from './rating-form';
 
 //Details screen for an individual pick
-export default function PickDetails({ pick, canEdit = false }: { pick: any; canEdit?: boolean }) {
+export default function PickDetails({ pick, canEdit = false, userId } : 
+  { pick: any; canEdit?: boolean; userId?: string }) {
 
   const title = pick.title ?? 'No film chosen yet';
   const meta = [pick.year, pick.director && `dir. ${pick.director}`].filter(Boolean).join(' · ');
+  const myRating = pick.ratings.find((r: any) => r.id === userId);
 
   // Scores are strings from numeric, and null for members who haven't rated
   const scores = pick.ratings
@@ -80,7 +83,9 @@ export default function PickDetails({ pick, canEdit = false }: { pick: any; canE
           </div>
         </div>
       </div>
-
+      {myRating && (
+        <RatingForm pickId={pick.id} initialScore={myRating.score} initialReview={myRating.review} />
+      )}
       <ReviewGrid ratings={pick.ratings} />
     </div>
   );
